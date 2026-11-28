@@ -112,3 +112,15 @@ Diyar sent the Version 6 master prompt and animated-shorts-kit and asked to lear
 - **Retention:** 35–45 s Shorts keep 67–80 % (Pisa 113 %, so people rewatch the loop). 55–76 s Shorts drop to about 50–60 %. Keep episodes ≤ 45 s with a loop.
 - **The weakness is shares:** almost zero (3 on the breakout). Every script needs a send-to-a-friend trigger (a "you won't believe this" object, a debate, or a "tag someone who…" moment in the caption).
 - **Long-form isn't working yet:** "What if you were born as Genghis Khan?" (8 min) got 123 views.
+
+## "Everyone Wants to Be Ricks Clips. Nobody Has Cracked It." (Lumenstick Studio, Nov 28 2026; sent by Diyar)
+A creator built a Rick's Clips clone with Claude after studying 23 of his Shorts, then listed honestly why it fell short. Take the lessons and leave the costume.
+- **His bugs** (each one is now a rule for us): hands passing through props; props floating beside a hand instead of in the grip; hats cut off by the top of the frame; characters sliding sideways "like on ice"; flickering textures; captions over faces; extra background characters who aren't in the script.
+  - Already covered: foot-lock + motion QC (no sliding), the "hands grip tools" rule, and the label/caption band check.
+  - New: check every still and the final sheets for **hats/heads touching the top edge, texture flicker between neighbouring frames, and unscripted extras**.
+- **Reason 1, "the AI can't watch":** it writes code and never sees the motion. Our answer: measure.py, motion_qc.mjs, watch.py contact sheets every 0.5 s, and a short motion preview clip before every full render (keep doing all of them; never skip the motion preview).
+- **Reason 2, 2D-in-3D seams:** any interaction (touching a wall, sitting, holding) shows the seam. Keep contact shadows, foot contact and grip points exact, and avoid shots where a flat card has to pass through 3D geometry.
+- **Reason 3, nowhere to hide:** long, gliding camera moves expose every stiff arm and empty corner. When a shot glides longer than ~3 s, the acting and the set dressing must hold up the whole way (idle3 is always on; dress the corners).
+- **Reason 4, six crafts, not one:** script, voice, world-building, character acting, camera and sound. The Doc Zap pipeline covers all six; audit the weakest each episode (right now: character acting and sound design).
+- **Reason 5, 150 iterations:** quality comes from fixing bugs one by one and turning each into a rule (our LESSONS/CONSTRAINTS loop). Expect weeks, not afternoons.
+- **The real lesson:** use Rick as a reference, not a target. Doc Zap should grow its own signature: the warm, measured look; the "What if…" series; a recurring explorer character; honest science with a fact-check; and our cutaway style.
