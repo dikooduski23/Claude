@@ -102,6 +102,77 @@ A 108 s storytelling-psychology reel. Neon motion graphics: a kinetic two-line t
 4. **The re-hook:** open the next loop as soon as one closes ("But here's the catch…"). Good stories have one loop; great ones have **cascading loops**.
 Apply it to every script along with content-principles. Visual idea to test later: a highlighted active word inside our 1–2-word captions (not adopted yet; the captions stay white with a dark stroke).
 
+## Rick's Clips frame-by-frame study (Nov 29 2026; 5 videos Diyar sent, `docs/ref/ricks/`)
+598 stills at 0.5 s (`tools/study_ref.py`; sheets in `work/ricks/`). Quality reference only: never copy his characters, scenes or designs. These are the craft lessons, in Doc Zap terms.
+
+**Measured (mean of the 5 videos, frames at 135 px, caption band excluded):**
+- L* 46, shadow area 38 %, saturation 51 %, a* +17, b* −4.
+- So: darker than you'd think, a third of the frame in real shadow, rich colour, warm-red, and **not yellow**. Sunsets lean pink-magenta; nights are deep blue with warm practical lights.
+- The camera moves in **97–100 % of frames**. Almost nothing is a locked shot.
+
+**Light**
+- Every beat has its own time of day and palette (a colour script). High-key sun on the railroad, golden magic hour, a pink-purple dusk, a deep-blue night, a candle-lit interior.
+- **Motivated sources everywhere:** lanterns, candles, windows, a train headlight, the sun in frame. Each one blooms and throws light onto what's near it.
+- **Light shafts** come through windows and from the low sun (visible beams in haze).
+- Interiors have warm pools of light and dark corners.
+- At night, contrast comes from warm windows against blue surroundings.
+- Faces catch the scene light. A window stripe across a face, a blue night tint, a warm rim. **Doc Zap keeps faces paper-white** (ADR-002/003); a subtle rim from the key light is upgrade 9 and needs Diyar's OK first.
+
+**Textures and sets**
+- Stylised but dense, with no empty surface:
+  - planks with seams, nails and grain
+  - stone and brick with mortar
+  - gravel and pebbles as individual stones
+  - patterned carpets, tapestries, wallpaper
+  - painted skies with soft clouds
+- Strong local colour (red hull, cream band, teal rail, gold trim, purple house).
+- Props are chunky, slightly toy-like, and outlined in a thin dark line.
+- Water is a saturated cyan-to-deep-blue with painted white foam shapes and splash particles.
+- Rock and canyon walls have bold painted strata.
+
+**Haze and particles**
+- Strong depth haze: far objects go pale toward the sky colour (aerial perspective).
+- Particles in most shots:
+  - floating motes and bokeh in interiors
+  - snow, rain streaks, sparks, smoke plumes, splash droplets
+  - glowing dust in sun shafts
+- Shallow depth of field on close-ups: the background is a soft blur of shapes and light bokeh. Foreground props stay big and out of focus.
+
+**Camera and shots**
+- A new angle about every 1.5–3 s. Dialogue holds run 2–4 s but still drift.
+- Moves:
+  - push-ins on the key word
+  - low ground-level angles (on the rails, at the waterline)
+  - top-down reveals
+  - Dutch tilts in action (storm, chaos)
+  - the camera **follows the object** (the poured oil down the hull to the sea, the ball dropping into the frog)
+- Big reveals use wide establishing shots with tiny figures and deep perspective.
+- Transitions are mostly whip-pans with motion streaks. He also uses dissolves and double exposures: **Doc Zap does not** (no fades, CONSTRAINTS floor).
+
+**How the 2D characters sit in the 3D world**
+- Framed close: the head is about ⅓ of the frame width, 2–3 characters per shot, faces in the upper-middle.
+- Feet are planted, with **soft contact shadows and real cast shadows** on floors.
+- Props are held in the hands (a pot, a shovel, a newspaper) and sit in the same space as the character.
+- Characters stand among set dressing at sensible scale (door height, railing at the waist).
+- Characters are seen from below on hero beats and from above when small and doubted.
+
+**Mechanism**
+- **Cross-sections and cutaways in the world:** ground layers under a grave, the inside of a jar lit warmly, a side view with a string or rod shown through the soil.
+- **Colour as data:** rails glow purple → pink → yellow as they heat and expand.
+- Macro close-ups of the key part (a caliper in the gap, the ball in the dragon's mouth).
+- Time passing shown with a calendar or a season change.
+- The payoff is spectacular and physical: sparks, rails snaking sideways, an explosion, rubble, a wave lifting the ship.
+
+**What this means for the Blender look (to-do, in order):**
+1. More real shadow: lower the fill, give the key direction and contrast, darken the corners (vignette).
+2. Richer, warmer-magenta colour.
+3. Closer framing (head about ⅓ of the frame width) with a foreground prop.
+4. Particles in every shot.
+5. Light shafts through the haze.
+6. Dense textured surfaces.
+7. Bloom only on practicals and the sun.
+8. The camera always moving and following the object.
+
 ## Rick's Clips channel study (Nov 29 2026, vidIQ data + 3 top Shorts watched)
 **The channel:** @ricksclips3000 has 216k subscribers and 477M views. It switched from 10-second joke voiceovers to animated story Shorts in October 2026 and got 161M views in 30 days. Its top stories: "The Ancient Jar That Warned an Empire" (35.8M), "Why Perfect Railroads Don't Work" (32.2M), "The Job Nobody Wants in Japan" (19.2M, 11.7k comments), "Why Sailors Carried Storm Oil" (17.2M), "Your Brain's Secret Idea Zone" (16.8M), "The Window That Breaks Japan's Gambling Law" (16.5M).
 

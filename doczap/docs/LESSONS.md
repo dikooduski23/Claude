@@ -2,6 +2,25 @@
 
 Newest first. Each entry: what went wrong, what changed, what to do next time. Engine decisions are recorded as short ADRs (decision, why, trade-off).
 
+## Blender studio: Fram hook rebuilt in our style (Nov 29 2026, Diyar's PC)
+**What went wrong**
+- hook_v1–v5 used a new 3D sphere-head captain, which broke the "never change the designs" rule (BLENDER_HANDOFF §4).
+- A world-volume haze in EEVEE blacked out the whole frame: v3b, and the first style still too.
+- AgX tone mapping greyed the painted card: face 173/255 measured.
+- Big reared ice slabs swallowed the camera and hid the round bow, the very thing the hook is about.
+
+**What changed** (style_v1 → v5, stills in `doczap/work/fram/`)
+- Cards are painted by the real rig: `engine/web/cardpaint.html` + `engine/tools/paint_cards.mjs` (system Edge via Playwright, no browser download), 1200×2000 transparent PNGs.
+- Blender stands them as emission + alpha planes (`blender/cards.py`).
+- `cards.modern_world()` removes the world ink and turns the toon materials into lit PBR materials, keeping their colours and textures.
+- `cards.frame_check()` checks the caption band and the top edge before every render.
+- Fram set: broken ice floes (`slab`, `ice_mat` with subsurface), cloth sails that billow, a haze box instead of a world volume, no bowsprit in the hook.
+
+### ADR-003: Blender view transform "Standard", cards unshaded (Nov 29 2026)
+- **Decision:** render with the Standard view transform. Grade the world with its lights and materials, not a filmic curve. Cards are emission (1.0) + alpha with no shadow casting, plus a soft contact-shadow decal.
+- **Why:** AgX put faces at 173/255; Standard gives 246/255, so faces stay paper-white (the ADR-002 rule) and the ink stays black.
+- **Trade-off:** highlights clip sooner without a filmic shoulder, so keep the light energies moderate and let bloom handle the sun.
+
 ## Captain Cook's cabbage trick (Nov 26-27 2026)
 **What went well**
 - The story came from `idea-refine` and was fact-checked from Cook's own journal. A fresh-context doubt review caught six overstatements before voicing.
