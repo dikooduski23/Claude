@@ -104,3 +104,11 @@ Diyar sent the Version 6 master prompt and animated-shorts-kit and asked to lear
 - **Space shots:** in portrait, the Earth plus its ring needs the camera about 10× the Earth radius away (at fov 40), or the planet fills the frame. Give the space set its own sun light, or the day side faces away. A huge additive sprite turns into a brown disc after the grade, so avoid it. A sky "arch" in portrait reads best tilted diagonally.
 - **Loop frame:** run the hook's acting backwards in the loop shot (`ff = S.b - f`), so the very last frame matches frame 0 (face, arms and camera).
 - **Speed:** about 13–17 frames/min on 2 cores once warm (space shots are cheaper). A 41 s episode renders in about 2.5 h. The voice needed `atempo 1.08` to stay under 42 s.
+
+## YouTube analytics check (Nov 29 2026, vidIQ, Oct 1 – Nov 28)
+- **Floor:** almost every Short gets 1.2–1.4k views (the algorithm's test batch) and stops there. The median is about 1.3k.
+- **The one breakout:** Prince Rupert's drop ("This Glass Survives a Hammer… But Snap Its Tail") with 15.7k views, 80 % average viewed, 438 likes and 11 subscribers, about 12× the median. Its hook is a physical object doing something impossible, which you can see in frame 1. Make more object-paradox topics.
+- **The new reference style works:** Lily leaf 3.6k and Cook 3.3k (in 1.5 days), about 2.5× the old median. Rumford was at 1.4k after 16 h.
+- **Retention:** 35–45 s Shorts keep 67–80 % (Pisa 113 %, so people rewatch the loop). 55–76 s Shorts drop to about 50–60 %. Keep episodes ≤ 45 s with a loop.
+- **The weakness is shares:** almost zero (3 on the breakout). Every script needs a send-to-a-friend trigger (a "you won't believe this" object, a debate, or a "tag someone who…" moment in the caption).
+- **Long-form isn't working yet:** "What if you were born as Genghis Khan?" (8 min) got 123 views.
