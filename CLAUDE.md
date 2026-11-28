@@ -43,6 +43,7 @@ Read `doczap/docs/ENGINE.md` before building any episode.
 8. Update ENGINE.md whenever new engine functionality is added.
 
 ## Blender studio (Doc Zap 2.0, from Nov 29 2026)
+**Read `doczap/docs/BLENDER_HANDOFF.md` and look at `doczap/docs/ref/` before any Blender work.** It teaches the Doc Zap look (2D painted characters in warm 3D worlds), reviews the first Blender tests and sets the upgrade plan.
 On Diyar's Windows PC, Claude Code builds episodes in Blender on the GPU: follow the `doczap-blender-studio` skill (setup → pipeline → characters with the ported Motion Engine → worlds → QC). The Blender kit lives in `doczap/blender/`. On the PC the whole environment is local (`C:\Users\Administrator\claude blender\DocZap`): never push to or pull from GitHub there unless Diyar asks. The three.js engine stays as the fallback until the Blender milestone (the Fram hook) is clearly better.
 
 ## Agent skills (installed Nov 26 2026)
