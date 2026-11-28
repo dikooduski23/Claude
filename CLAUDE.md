@@ -43,7 +43,7 @@ Read `doczap/docs/ENGINE.md` before building any episode.
 8. Update ENGINE.md whenever new engine functionality is added.
 
 ## Blender studio (Doc Zap 2.0, from Nov 29 2026)
-On Diyar's Windows PC, Claude Code builds episodes in Blender on the GPU: follow the `doczap-blender-studio` skill (setup → pipeline → characters with the ported Motion Engine → worlds → QC). The Blender kit lives in `doczap/blender/`. The three.js engine stays as the fallback until the Blender milestone (the Fram hook) is clearly better.
+On Diyar's Windows PC, Claude Code builds episodes in Blender on the GPU: follow the `doczap-blender-studio` skill (setup → pipeline → characters with the ported Motion Engine → worlds → QC). The Blender kit lives in `doczap/blender/`. On the PC the whole environment is local (`C:\Users\Administrator\claude blender\DocZap`): never push to or pull from GitHub there unless Diyar asks. The three.js engine stays as the fallback until the Blender milestone (the Fram hook) is clearly better.
 
 ## Agent skills (installed Nov 26 2026)
 `.claude/skills/` holds Addy Osmani's agent-skills (MIT, github.com/addyosmani/agent-skills): idea-refine, spec-driven-development, incremental-implementation, doubt-driven-development, constraint-driven-development, debugging-and-error-recovery, shipping-and-launch, documentation-and-adrs and more. The Doc Zap skill calls them at each stage. The quality bar is `doczap/docs/CONSTRAINTS.md`; lessons and engine decisions go in `doczap/docs/LESSONS.md`.

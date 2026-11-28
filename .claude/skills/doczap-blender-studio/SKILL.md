@@ -7,7 +7,7 @@ description: Use when Diyar says "set up the Doc Zap Blender studio" (or similar
 
 Goal: move Doc Zap's worlds, characters and camera from the CPU three.js engine into Blender on Diyar's PC, so episodes render on the graphics card in minutes, with real lighting, haze, depth of field, motion blur, rigged 2D-in-3D characters and rich textured sets, much closer to the Rick's Clips reference *quality* while keeping Doc Zap's own identity (see `doczap/docs/STYLE.md`, LESSONS.md and "use Rick as a reference, not a target").
 
-**Run this from Claude Code on Diyar's PC** (Windows, PowerShell), in the folder `C:\Users\Administrator\claude blender\DocZap` (a fresh clone, "a new start", Diyar Nov 29 2026). Every Doc Zap rule still applies: `CLAUDE.md`, `doczap/docs/CONSTRAINTS.md`, the Motion Engine rules (`doczap/docs/ENGINE.md`), never post for Diyar. Ask before installing anything that isn't listed here. Show Diyar a still before any long render.
+**Run this from Claude Code on Diyar's PC** (Windows, PowerShell), in the folder `C:\Users\Administrator\claude blender\DocZap` ("a new start", Diyar Nov 29 2026). **The environment lives on his PC, not on GitHub** (Diyar, Nov 29 2026): the project files were copied straight into that folder; work, renders and history all stay local. Use a local git repo only for history (`git init` once, commit after each phase); never push, pull or clone from GitHub unless Diyar asks. Every Doc Zap rule still applies: `CLAUDE.md`, `doczap/docs/CONSTRAINTS.md`, the Motion Engine rules (`doczap/docs/ENGINE.md`), never post for Diyar. Ask before installing anything that isn't listed here. Show Diyar a still before any long render.
 
 ## Phase 0: the machine (report to Diyar before installing)
 ```powershell
@@ -24,8 +24,9 @@ Needs: about 20 GB free; any NVIDIA RTX / AMD RX 6000+ / Intel Arc is fine (Cycl
 winget install --id BlenderFoundation.Blender -e      # latest stable Blender
 winget install --id Gyan.FFmpeg -e                    # if ffmpeg is missing
 winget install --id Python.Python.3.12 -e             # if python is missing (for the tools)
-git clone https://github.com/dikooduski23/Claude "$env:USERPROFILE\claude blender\DocZap"
+winget install --id Git.Git -e                        # only for local history (no GitHub)
 cd "$env:USERPROFILE\claude blender\DocZap"; pip install -r doczap\requirements.txt
+git init; git add -A; git commit -m "Doc Zap 2.0 start"   # local only, never push
 ```
 Verify: `blender -b --factory-startup --python-expr "import bpy; print(bpy.app.version_string)"`. Find blender.exe under `C:\Program Files\Blender Foundation\` if it isn't on PATH, and save that path in `doczap/blender/config.json`. The old Nov 26 folder `claude blender\Claude` stays untouched (a backup).
 
@@ -54,4 +55,4 @@ Verify: `blender -b --factory-startup --python-expr "import bpy; print(bpy.app.v
 Rebuild the **hook shot of the Fram episode** (`/doczap/episodes/fram` script: a round-hulled ship sailing into pack ice at sunset, the captain at the bow) in Blender. Render one still + a 3 s clip and send Diyar three images side by side: three.js version, Blender version, a Rick's Clips reference frame, plus the measure.py table. Only move the whole pipeline when the Blender one is clearly better.
 
 ## Record everything
-Engine decisions go in `doczap/docs/LESSONS.md` (short ADRs). Update `doczap/docs/ENGINE.md` when the Blender rig replaces the three.js rig. Commit after each phase (never frames, MP4s, WAVs or downloaded asset packs).
+Engine decisions go in `doczap/docs/LESSONS.md` (short ADRs). Update `doczap/docs/ENGINE.md` when the Blender rig replaces the three.js rig. Commit locally after each phase (never push; never frames, MP4s, WAVs or downloaded asset packs).
