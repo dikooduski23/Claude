@@ -16,6 +16,8 @@ New weekly 16:9 format modelled on Born in Lore. Diyar chose the free code-drawn
 - New engine `doczap/longform/` (kit, chars, sets, fx, overlays, render, align, mix_long). Speed: about 0.18 s per frame, so a full 8-minute episode renders in about 25 min on 2 lanes.
 - Shots are anchored to script phrases, so the timing follows the voice automatically.
 **Next time**
+**Measured with the born-in-lore skill (Nov 29 2026), compared with Ghost (4.6M views):** 11.2 cuts per minute (Ghost 19.9; target 20-28). The tool found only 91 of the 169 designed shots, because same-set reframes don't register as cuts. Brightness 0.38 (target 0.23-0.36) and saturation 0.33 (target 0.44-0.62), so too bright and too pale. Static shots 0 % (good).
+- Fix for episode 2: give every same-set cut its own light or background change; use more, shorter shots (about 22 per minute); a darker, more saturated grade tuned on sample frames with `frame_stats.py`; measure every chapter on its own.
 - Character art is still simpler than the reference: add more poses (kneel, ride-shoot, lie), hands holding props in both arms, and faces with more realistic proportions.
 - Add a proper "Bound" arm pose (it currently reads as raised), a camel walk cycle and crowd variety.
 - Budget voice credits for about 1,300 words (about 8 min) from the start.
