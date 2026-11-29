@@ -13,7 +13,7 @@ This repo holds the whole Doc Zap production system. When Diyar says **"let's cr
 1. **Virality check first:** run a virality check on every script; it must score **80+/100 on both TikTok and Instagram**, honestly, before building (Diyar lowered it from 90 on Nov 25 2026). Full quality bar: `doczap/docs/CONSTRAINTS.md`.
 2. **Fact-check** every claim against **2+ sources**. Exact numbers and dates; no invented quotes presented as history. Short dramatised spoken lines are allowed **for unnamed side characters only** (a boss, a guard, the crowd), never in a real named person's mouth (Diyar, Nov 29 2026).
 3. **Voice:** ElevenLabs **Patrick** on **Eleven v4**, tag-free pacing. Numbers written as words. Diyar makes the MP3 and sends it.
-4. **Length 30-45 s.**
+4. **Length 30-45 s.** Test approved by Diyar on Nov 30 2026: the Fram episode is made at **about 61 s** (9 lines, ~165-190 words) to compare against the 30-45 s episodes; keep or revert based on its numbers.
 5. **Output:** native **1080×1920 at 60 fps**, H.264, audio at **-14 LUFS**. **Captions version only.**
 6. No episode number, watermark, username, progress bar or border on screen. Only essential in-world labels.
 7. Props must be physically right: hands grip tools, nothing floats, glass looks like glass.
