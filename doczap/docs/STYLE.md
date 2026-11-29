@@ -188,3 +188,12 @@ Apply it to every script along with content-principles. Visual idea to test late
 9. **Same as ours (keep it):** a new shot every ~2.5–3.2 s; 2D characters in 3D sets; a 3D cutaway for the mechanism; bold white 1–3-word captions (his highlight the active word); "You see," as the turn.
 10. **Sound:** an upbeat, jaunty storytelling score (mystery tone for dark stories), plus a sound effect on every gag (steam whistle when the boss boils, clickety-clack against a smooth hum).
 11. **Endings:** a punchline or a chilling truth, not a forced loop line. Use a loop only when it's natural.
+
+## Faceless-shorts video study (Nov 30 2026, Diyar sent youtu.be/GrFez9F0TF4 + the faceless-shorts-scriptwriter skill)
+- Three visual styles keep hitting 10M+ views: full 3D, 8-bit, and **2D characters inside a 3D world** (ours).
+- Winning topics are evergreen: history, science/psychology (a real experiment or a what-if), how everyday things work.
+- Style rules for 2D-in-3D: characters stay flat and always face the camera; everything else is real 3D; **the scene's light, shadows and depth-of-field blur also hit the characters**, which is what makes them sit in the world; the camera never stops moving.
+- Their pipeline: Higgsfield for 3D assets and GPT Image for costumes, hats, wigs and papers; heads, hands and 14 expressions drawn in code; Claude animates characters and camera in code. Doc Zap already has the code-drawn characters and the camera engine; ChatGPT images (Drive workspace) can replace GPT Image, Blender replaces the 3D assets.
+- Their claim: every viral Short on the channels they studied ran 61 s or longer, the flops about 30 s; a rehook about every 10 s. (Rick's hits also run 57-67 s.) Doc Zap's length is Diyar's call (currently 30-45 s).
+- Script structure in the skill: Hook (0-5 s) → Build (one person/object, a new question each line) → Explain (one visible step per line) → Payoff (close, then point at the viewer's life). The answer lands in the last third.
+
