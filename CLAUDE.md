@@ -50,7 +50,8 @@ On Diyar's Windows PC, Claude Code builds episodes in Blender on the GPU: follow
 From the episode after Fram, new characters are designed by ChatGPT as **character sheets** (through the Drive workspace "Doc Zap AI Workspace"). Each sheet has:
 - the front view, always facing the camera;
 - 8-14 expressions;
-- the hands, the outfit and props;
+- the hands and props;
+- **the clothes**, designed by ChatGPT for the story's time and place: the full outfit on the front view, plus each piece drawn separately and flat (coat or shirt body, sleeves split at the elbow, trousers split at the knee, shoes, hat or headwear, accessories), so the clothes bend with the rig and can be swapped per scene;
 - separate body parts (head, torso, upper and lower arms, hands, legs, feet) so the Motion Engine can rig them.
 
 Diyar picks the design. Claude then rebuilds it in the engine (or uses the parts as image layers on the rig), keeping flat colours, a thick dark outline and the scene's light falling on the character. The existing Doc Zap characters stay as they are unless Diyar asks.
