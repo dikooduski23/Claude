@@ -27,7 +27,7 @@ See `doczap/docs/STYLE.md` for the full rules. In short:
 - **Camera:** always moving (push-ins, arcs, following objects, POV, low angles), close framing, a new angle every 1.3-3 s, **whip-pans** with motion blur as transitions.
 - **Characters:** big white heads, very expressive faces, emotes (lightbulb, ?, !), hats, beards.
 - **Worlds:** textured, warm-lit, depth haze, rendered in the modern look (`LOOK = 'modern'`: soft realistic light, filmic colour, no outlines on the world). Never flat, grey or milky.
-- **Transitions:** hard cuts or whip-pans only; never fades or blended double images.
+- **Transitions:** continuous camera flight (Engine 4.1): motivated moves through doors, windows, smoke or maps, and whip-pans; a hard cut only where a flight is impractical; never fades or blended double images.
 - **Mechanism:** an in-world cutaway (glass object, cross-section, balance scale) with **handwritten labels and arrows** (Caveat font).
 - **Captions:** 1-2 words, Poppins Bold, white with a dark stroke, sentence case, y≈1342.
 
@@ -46,8 +46,11 @@ Read `doczap/docs/ENGINE.md` before building any episode.
 **Read `doczap/docs/BLENDER_HANDOFF.md` and look at `doczap/docs/ref/` before any Blender work.** It teaches the Doc Zap look (2D painted characters in warm 3D worlds), reviews the first Blender tests and sets the upgrade plan.
 On Diyar's Windows PC, Claude Code builds episodes in Blender on the GPU: follow the `doczap-blender-studio` skill (setup → pipeline → characters with the ported Motion Engine → worlds → QC). The Blender kit lives in `doczap/blender/`. On the PC the whole environment is local (`C:\Users\Administrator\claude blender\DocZap`): never push to or pull from GitHub there unless Diyar asks. The three.js engine stays as the fallback until the Blender milestone (the Fram hook) is clearly better.
 
-## Cinematic Engine 4.0 (permanent standard, Diyar, Dec 1 2026)
-Read `doczap/docs/CINEMATIC_ENGINE_4.md` before any Blender work: strictly 2D characters in living, realistic 3D worlds; a camera director; light, materials and physics; a 10-second harbour benchmark scored 9/10 against the Rick's references before the next full episode.
+## Cinematic Engine 4.1 (permanent standard, Diyar, Dec 1 2026)
+Read `doczap/docs/CINEMATIC_ENGINE_4_1.md` before any Blender work. In short:
+- strictly 2D characters in beautiful, colourful, **stylized** (not photoreal) 3D worlds, at Rick's Clips level;
+- a **continuous camera flight** as the Doc Zap signature, with scene changes flown through doors, windows, smoke or maps;
+- a 10-second harbour benchmark scored 9/10 against the Rick's references before the next full episode.
 
 ## Characters and clothes (Diyar, Dec 1 2026)
 Claude designs and builds every character, clothing piece and expression in the Doc Zap engine (rig-ready, consistent, historically checked). ChatGPT is only asked, through the Drive workspace "Doc Zap AI Workspace", for written suggestions: adjustments to a character's look and clothes (colours, outfit details, props, personality touches). Claude decides what to use. ChatGPT no longer makes the character sheets.
