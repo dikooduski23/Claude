@@ -208,3 +208,5 @@ Lessons to apply in every episode:
 5. **Dense, readable worlds.** Every surface carries props and in-world signs (PRIZE HALL, THANK YOU, STORM OIL tin). Signs are allowed when they are in the world, not overlays.
 6. **Costume props make characters.** Chef hat, bicorne with a badge, parrot, sunglasses, uniform buttons: each character has one strong silhouette prop and a clear colour.
 7. **Stylized water.** Deep saturated blue, big curling waves, white foam lines; never a flat plane.
+
+reverse-video compare across all 5 references (teardown/work/compare5.md): STEADY = 1-word captions at y 70.5 %, height ~4.4 %, 0.14 s ahead of the voice; 221 wpm while talking, talking 99 % of the time; brightness ~0.40 (skill's measure); camera always drifting. VARIES = cut rate 5.5-18.6 a minute (the newest two: 14.6-18.6), median shot 1.3-3.9 s. Ottoman ran 180 wpm at Patrick's natural pace: write tighter lines rather than speeding him up.
