@@ -22,6 +22,12 @@ export const RAIL_X = 1.55; // the rails' inner faces, either side of the platfo
 export const RAIL_TOP = 14;
 export const PLAT_HIGH = 8.2; // the platform's floor when he gives the order
 export const SPRING_UP = 2.55; // the spring's height above the platform floor
+export const TOOTH_H = 0.12; // the ratchet's tooth pitch (4.7 in): the few-inch drop is exactly one tooth
+/** the pawls' centre above the spring line: puts their flat bottoms 5 mm above a tooth's flat top at PLAT_HIGH, so the
+ *  one-tooth drop (DROP) lands them on the next tooth down, never inside the rail (Diyar's QC: the old box pawls cut
+ *  into the rail and z-fought with its iron strip) */
+export const PAWL_DY = 0.035;
+export const DROP = 0.12;
 export const WINCH = V(5.2, 0, 0.6); // the winch post the rope runs down to (where the rope is cut)
 export const OLD_HOIST = V(-17, 0, -10);
 export const SHAFT = V(400, 0, 0);
@@ -49,7 +55,7 @@ const cream = std('#efe4cc', 0.8);
 const oak = paint('wood', { base: '#a8743e', seed: 41, grime: 0 });
 const darkWood = paint('wood', { base: '#6a4428', seed: 42, grime: 0.05 });
 const steel = std('#b8c0ca', 0.28, 0.8);
-const toothIron = std('#7a7e88', 0.35, 0.7); // lighter than the strip, so the teeth read in the close-ups
+const toothIron = std('#b4bac4', 0.4, 0.45); // lighter than the strip, so the teeth read in the close-ups
 const ropeM = std('#e0bc7a', 0.85);
 
 /** A rope (a thin cylinder) from a to b; returns the mesh so a shot can move its ends with setRope. */
@@ -91,18 +97,37 @@ export interface World {
   brakeGlow: THREE.MeshStandardMaterial;
   gasLights: THREE.PointLight[];
   axe: THREE.Group; // a real axe for the close-up at the rope
+  lift: { doorL: THREE.Mesh; doorR: THREE.Mesh; dispCanvas: HTMLCanvasElement; dispTex: THREE.CanvasTexture; buttons: THREE.Mesh[]; btnOn: THREE.Material; btnOff: THREE.Material };
 }
 
-/** Put the hoist's platform at height y; open 0..1 is the spring opening (the teeth going into the rails); cut 0..1
+/** The modern lift: doors open 0..1, the display's text, the pressed button lit. */
+export function setLift(w: World, open: number, text: string, pressed: boolean) {
+  const L = w.lift;
+  L.doorL.position.x = -0.47 - 0.92 * open;
+  L.doorR.position.x = 0.47 + 0.92 * open;
+  const c = L.dispCanvas.getContext('2d')!;
+  c.fillStyle = '#0c0d10';
+  c.fillRect(0, 0, 256, 96);
+  c.fillStyle = '#ff9a2a';
+  c.font = 'bold 64px Poppins, Inter, sans-serif';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(text, 128, 52);
+  L.dispTex.needsUpdate = true;
+  L.buttons.forEach((b, i) => (b.material = pressed && i === 5 ? L.btnOn : L.btnOff));
+}
+
+/** Put the hoist's platform at height y; open 0..1 is the spring opening, push 0..1 the pawls going out over the teeth; cut 0..1
  *  runs the rope from whole to cut (the lower rope gone, the cut end whipping up). */
-export function setHoist(w: World, y: number, open = 0, cut = 0) {
+export function setHoist(w: World, y: number, open = 0, cut = 0, push = open) {
   const h = w.hoist;
   h.platform.position.y = y;
   // the spring: held flat (scale.y 1) by the rope's pull; open = bowed to 2.2x and the teeth pushed out into the rails
   h.spring.scale.set(1, 1 + 1.8 * open, 1);
-  const push = 0.2 * open;
-  h.pawlL.position.x = -RAIL_X + 0.24 - push;
-  h.pawlR.position.x = RAIL_X - 0.24 + push;
+  // the pawls' tips: 14 cm clear of the rail when held back, 2 cm from it when out (over a tooth, never in the strip)
+  const tip = RAIL_X - 0.14 + 0.12 * push;
+  h.pawlR.position.x = tip;
+  h.pawlL.position.x = -tip;
   const top = V(0, RAIL_TOP + 0.2, 0);
   const sprTop = V(0, y + SPRING_UP + 0.12, 0);
   const pulleyR = V(0.55, RAIL_TOP + 0.2, 0);
@@ -126,8 +151,8 @@ function buildHoist(root: THREE.Object3D): Hoist {
   // the two guide rails: tall oak beams with an iron ratchet strip (saw teeth) on their inner faces
   const toothGeo = new THREE.BufferGeometry();
   {
-    // one tooth: a wedge pointing inwards (towards the platform), 0.22 m tall
-    const v = [0, 0, -0.09, 0, 0, 0.09, 0, 0.22, -0.09, 0, 0.22, 0.09, 0.11, 0.22, -0.09, 0.11, 0.22, 0.09];
+    // one tooth: a wedge pointing inwards (towards the platform): a slope underneath (the platform rides up past it), a flat top (a falling pawl lands on it)
+    const v = [0, 0, -0.09, 0, 0, 0.09, 0, TOOTH_H, -0.09, 0, TOOTH_H, 0.09, 0.07, TOOTH_H, -0.09, 0.07, TOOTH_H, 0.09];
     const idx = [0, 2, 4, 1, 5, 3, 0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4, 0, 4, 5, 0, 5, 1];
     toothGeo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
     toothGeo.setIndex(idx);
@@ -136,11 +161,11 @@ function buildHoist(root: THREE.Object3D): Hoist {
   for (const side of [-1, 1]) {
     box(0.42, RAIL_TOP, 0.42, oak, g, side * (RAIL_X + 0.27), RAIL_TOP / 2, 0);
     box(0.06, RAIL_TOP, 0.22, ironDark, g, side * (RAIL_X + 0.03), RAIL_TOP / 2, 0);
-    const n = Math.floor(RAIL_TOP / 0.22);
+    const n = Math.floor(RAIL_TOP / TOOTH_H);
     const im = new THREE.InstancedMesh(toothGeo, toothIron, n);
     const m = new THREE.Matrix4();
     for (let i = 0; i < n; i++) {
-      m.makeScale(side < 0 ? 1 : -1, 1, 1).setPosition(side * RAIL_X, i * 0.22, 0);
+      m.makeScale(side < 0 ? 1 : -1, 1, 1).setPosition(side * RAIL_X, i * TOOTH_H, 0);
       im.setMatrixAt(i, m);
     }
     im.castShadow = im.receiveShadow = true;
@@ -182,10 +207,23 @@ function buildHoist(root: THREE.Object3D): Hoist {
     l.rotation.z = 0;
   }
   box(0.22, 0.2, 0.22, ironDark, spring, 0, 0.16, 0); // the rope's clamp at the middle
-  // the two iron teeth (pawls) at the spring's ends, facing the notched rails
-  const pawlG = new THREE.BoxGeometry(0.36, 0.2, 0.22);
-  const pawlL = mesh(pawlG, steel, platform, -RAIL_X + 0.24, SPRING_UP, 0);
-  const pawlR = mesh(pawlG, steel, platform, RAIL_X - 0.24, SPRING_UP, 0);
+  // the two iron pawls ("teeth") at the spring's ends: a steel dog with a flat bottom that lands on a tooth's flat top and a
+  // chamfered back, its tip pointing at the rail; blued steel, so it reads against the pale teeth
+  const dog = new THREE.Shape();
+  dog.moveTo(-0.34, -0.1);
+  dog.lineTo(0, -0.1);
+  dog.lineTo(0, -0.03);
+  dog.lineTo(-0.09, 0.1);
+  dog.lineTo(-0.34, 0.1);
+  dog.closePath();
+  const pawlG = new THREE.ExtrudeGeometry(dog, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
+  pawlG.translate(0, 0, -0.07);
+  const blued = std('#2c3a56', 0.3, 0.7);
+  const pawlR = mesh(pawlG, blued, platform, RAIL_X - 0.14, SPRING_UP + PAWL_DY, 0);
+  const pawlL = mesh(pawlG, blued, platform, -(RAIL_X - 0.14), SPRING_UP + PAWL_DY, 0);
+  pawlL.scale.x = -1;
+  // an iron link from each spring end down to its pawl
+  for (const side of [-1, 1]) box(0.05, 0.14, 0.05, ironDark, platform, side * (RAIL_X - 0.3), SPRING_UP + 0.06, 0);
   const ropeUp = rope(g);
   const ropeDown = rope(g);
   const ropeEnd = rope(g);
@@ -486,25 +524,70 @@ export function buildWorld(scene: THREE.Scene, camPts: THREE.Vector3[] = []): Wo
   shaftLight.position.set(SHAFT.x, 6, SHAFT.z + 2);
   scene.add(shaftLight);
 
-  // ---------------- a modern lift's inside (x = 400, z = 60): brushed steel, a lit ceiling, a button panel, a handrail
+  // ---------------- a modern lift's inside (x = 400, z = 60), rebuilt after Diyar's review: a deep car seen from its back
+  // corner, the doors and the lobby in front, the button panel on the right wall, a display over the doors, warm lights
   const lift = new THREE.Group();
   lift.position.copy(LIFT);
   root.add(lift);
-  const brushed = std('#b8bec6', 0.35, 0.85);
-  box(2.4, 2.7, 0.08, brushed, lift, 0, 1.35, -1.0);
-  for (const sx of [-1, 1]) box(0.08, 2.7, 2.2, brushed, lift, sx * 1.2, 1.35, 0.1);
-  box(2.4, 0.06, 2.2, paint('slabs', { base: '#5a5650', seed: 49, grime: 0 }), lift, 0, 0.03, 0.1);
-  box(2.4, 0.06, 2.2, std('#e8e8ec', 0.6), lift, 0, 2.7, 0.1);
-  box(1.6, 0.02, 1.4, new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#f4f6ff', emissiveIntensity: 0.8 }), lift, 0, 2.67, 0.1);
-  box(1.6, 0.05, 0.05, std('#e0e4ea', 0.2, 0.95), lift, 0, 0.95, -0.94);
-  const panel = box(0.32, 0.8, 0.04, std('#2a2c30', 0.3, 0.6), lift, 1.14, 1.3, 0.55);
-  panel.rotation.y = -Math.PI / 2;
-  for (let i = 0; i < 6; i++) {
-    const b = mesh(new THREE.CircleGeometry(0.035, 16), new THREE.MeshStandardMaterial({ color: '#fff4d0', emissive: '#ffd890', emissiveIntensity: i === 4 ? 1.6 : 0.3 }), lift, 1.11, 1.05 + (i % 3) * 0.14 + (i < 3 ? 0 : 0.3), 0.5 + (i % 2) * 0.1, false);
-    b.rotation.y = -Math.PI / 2;
+  const panelTex = canvasTexture(256, 512, (c) => {
+    // brushed steel: fine vertical streaks, a seam every panel
+    const g = c.createLinearGradient(0, 0, 256, 0);
+    g.addColorStop(0, '#9aa2ac'); g.addColorStop(0.5, '#c8ced6'); g.addColorStop(1, '#a4acb6');
+    c.fillStyle = g; c.fillRect(0, 0, 256, 512);
+    for (let i = 0; i < 260; i++) { c.fillStyle = R() < 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)'; c.fillRect(R() * 256, 0, 1 + R() * 2, 512); }
+    c.fillStyle = 'rgba(30,34,40,0.55)'; c.fillRect(0, 0, 3, 512); c.fillRect(253, 0, 3, 512);
+  }, [3, 1]);
+  const brushed = new THREE.MeshStandardMaterial({ map: panelTex, roughness: 0.35, metalness: 0.75 });
+  const LW = 2.2, LD = 3.4, LH = 2.7, zf = 1.2, zb = zf - LD;
+  box(LW, LH, 0.08, brushed, lift, 0, LH / 2, zb);
+  for (const sx of [-1, 1]) box(0.08, LH, LD, brushed, lift, sx * LW / 2, LH / 2, (zf + zb) / 2);
+  const tiles = paint('slabs', { base: '#3a3632', seed: 49, grime: 0 });
+  box(LW, 0.06, LD, tiles, lift, 0, 0.03, (zf + zb) / 2);
+  box(LW, 0.06, LD, std('#f2f0ec', 0.6), lift, 0, LH, (zf + zb) / 2);
+  const down = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff2dc', emissiveIntensity: 1.4 });
+  for (const [dx, dz] of [[-0.55, -1.4], [0.55, -1.4], [-0.55, 0.2], [0.55, 0.2]]) {
+    const d = mesh(new THREE.CircleGeometry(0.11, 20), down, lift, dx, LH - 0.035, dz, false);
+    d.rotation.x = Math.PI / 2;
   }
-  const liftLight = new THREE.PointLight('#f4f6ff', 3.5, 6, 2);
-  liftLight.position.set(LIFT.x, 2.4, LIFT.z + 0.3);
+  const rail = std('#7a4a2a', 0.5, 0.1);
+  for (const sx of [-1, 1]) box(0.06, 0.06, LD - 0.6, rail, lift, sx * (LW / 2 - 0.08), 0.95, (zf + zb) / 2);
+  // the door frame, the two door leaves (they slide shut in the shot), the display over them
+  box(0.18, LH, 0.16, std('#5a6068', 0.3, 0.8), lift, -LW / 2 + 0.09, LH / 2, zf);
+  box(0.18, LH, 0.16, std('#5a6068', 0.3, 0.8), lift, LW / 2 - 0.09, LH / 2, zf);
+  box(LW, 0.42, 0.16, std('#5a6068', 0.3, 0.8), lift, 0, LH - 0.21, zf);
+  const leafM = new THREE.MeshStandardMaterial({ map: panelTex, roughness: 0.3, metalness: 0.8, color: '#e8ecf2' });
+  const doorL = box(0.94, 2.25, 0.05, leafM, lift, -0.47, 1.13, zf + 0.12);
+  const doorR = box(0.94, 2.25, 0.05, leafM, lift, 0.47, 1.13, zf + 0.12);
+  const dispCanvas = document.createElement('canvas');
+  dispCanvas.width = 256; dispCanvas.height = 96;
+  const dispTex = new THREE.CanvasTexture(dispCanvas);
+  dispTex.colorSpace = THREE.SRGBColorSpace;
+  mesh(new THREE.PlaneGeometry(0.62, 0.23), new THREE.MeshStandardMaterial({ map: dispTex, emissive: '#ffffff', emissiveMap: dispTex, emissiveIntensity: 1.3 }), lift, 0, LH - 0.21, zf - 0.085, false).rotation.y = Math.PI;
+  // the button panel on the right wall, near the doors
+  const panelM = std('#2a2c30', 0.25, 0.7);
+  const pnl = box(0.04, 0.9, 0.34, panelM, lift, LW / 2 - 0.06, 1.25, zf - 0.45);
+  pnl.castShadow = false;
+  const btnOff = new THREE.MeshStandardMaterial({ color: '#d8dce2', emissive: '#ffe8b0', emissiveIntensity: 0.15, roughness: 0.3, metalness: 0.6 });
+  const btnOn = new THREE.MeshStandardMaterial({ color: '#fff4d0', emissive: '#ffb84a', emissiveIntensity: 2.0 });
+  const buttons: THREE.Mesh[] = [];
+  for (let i = 0; i < 8; i++) {
+    const bt = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 16), btnOff, lift, LW / 2 - 0.085, 0.95 + Math.floor(i / 2) * 0.15, zf - 0.53 + (i % 2) * 0.16, false);
+    bt.rotation.z = Math.PI / 2;
+    buttons.push(bt);
+  }
+  // the lobby beyond the doors: marble floor, a warm wall with a painting, a plant and two sconces
+  box(8, 0.06, 6, paint('slabs', { base: '#e8e0d2', seed: 50, grime: 0 }), lift, 0, 0.0, zf + 3.1);
+  box(8, 4, 0.2, paint('plaster', { base: '#c8a070', seed: 51, grime: 0 }), lift, 0, 2, zf + 5.2);
+  box(1.4, 0.9, 0.05, gold, lift, 0, 1.9, zf + 5.08);
+  box(1.25, 0.75, 0.04, std('#3a6a8a', 0.7), lift, 0, 1.9, zf + 5.05);
+  mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.55, 14), std('#f2ece0', 0.6), lift, 1.6, 0.28, zf + 4.6);
+  mesh(new THREE.IcosahedronGeometry(0.45, 1), std('#3e7a34', 0.85), lift, 1.6, 0.95, zf + 4.6);
+  for (const sx of [-1.4, 1.4]) mesh(new THREE.SphereGeometry(0.12, 12, 10), down, lift, sx, 2.4, zf + 5.0, false);
+  const lobbyLight = new THREE.PointLight('#ffd8a8', 7, 9, 2);
+  lobbyLight.position.set(LIFT.x, 2.6, LIFT.z + zf + 3);
+  scene.add(lobbyLight);
+  const liftLight = new THREE.PointLight('#fff2dc', 4, 6, 2);
+  liftLight.position.set(LIFT.x, 2.45, LIFT.z - 0.6);
   scene.add(liftLight);
 
   // a real axe for the close-up at the rope (the cutter's drawn axe is too small there)
@@ -523,5 +606,6 @@ export function buildWorld(scene: THREE.Scene, camPts: THREE.Vector3[] = []): Wo
   root.add(axe);
   axe.visible = false;
 
-  return { lampLight, lampGlass, windowGlass, hoist, oldPlat, oldRope, car, brakeGlow, gasLights, axe };
+  const liftParts = { doorL, doorR, dispCanvas, dispTex, buttons, btnOn, btnOff };
+  return { lampLight, lampGlass, windowGlass, hoist, oldPlat, oldRope, car, brakeGlow, gasLights, axe, lift: liftParts };
 }

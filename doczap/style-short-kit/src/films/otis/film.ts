@@ -8,9 +8,9 @@ import * as THREE from 'three';
 import { Core, DEFAULT_GRADE, Grade } from '../../engine/core';
 import { Actor, Pose } from '../../engine/cast';
 import { Sky } from '../../engine/sky';
-import { easeInOutCubic, easeInOutSine, easeOutCubic, lerp, noise1, remap, smoothstep } from '../../engine/util';
+import { easeInCubic, easeInOutCubic, easeInOutSine, easeOutCubic, lerp, noise1, remap, smoothstep } from '../../engine/util';
 import { Word } from '../../types';
-import { buildWorld, LIFT, MOON_SKY, OLD_HOIST, PLAT_HIGH, RAIL_TOP, RAIL_X, setHoist, setRope, SHAFT, SPRING_UP, WINCH, World } from './world';
+import { buildWorld, DROP, LIFT, MOON_SKY, OLD_HOIST, PAWL_DY, setLift, PLAT_HIGH, RAIL_TOP, RAIL_X, setHoist, setRope, SHAFT, SPRING_UP, WINCH, World } from './world';
 import { DAY, EnvKind, Look, Mode, ROOM, skyLight, TRIM } from './looks';
 import words from './words.json';
 
@@ -218,10 +218,20 @@ const SHAFT_LOOK: Look = {
   ao: 0.8, aoRadius: 0.5,
 };
 
+const LIFT_LOOK: Look = {
+  ...SHAFT_LOOK,
+  hemiSky: '#fff0dc', hemiGround: '#3a3632', hemi: 0.7, envKind: 'warm', env: 0.6,
+  fog: '#d8c8b0', fogDensity: 0.004, clear: '#d8c8b0', tint: [1.03, 1.0, 0.95],
+  grade: { exposure: 1.02, lift: 0.04, gain: 1.0, sat: 1.25, contrast: 1.08, warm: 0.02, liftTint: [0.95, 0.88, 1.06] },
+  shadow: [400, 60, 6],
+  ao: 0.85, aoRadius: 0.5,
+};
+
 // ---------------------------------------------------------------- spots
 const HEAD = (p: THREE.Vector3, h = 1.5) => p.clone().add(V(0, 0.82 * h, 0));
 const OTIS_ON = (y: number) => V(0.25, y, 0.35); // standing on the platform, in front of the crates
 const CUTTER = V(WINCH.x + 0.25, 0, WINCH.z + 0.9);
+const CUTTER_ROPE = V(WINCH.x - 0.58, 0, WINCH.z + 0.75); // beside the rope, the axe hand towards it
 const WOMAN = V(1.6, 0, 6.6);
 const WHISPER = V(-1.1, 0, 7.0);
 const FRIEND = V(-0.15, 0, 6.4);
@@ -236,15 +246,22 @@ function platY(t: number) {
   if (t < W.inventor) return 0.25;
   if (t < W.crazy) return lerp(0.25, PLAT_HIGH, easeInOutSine(remap(t, W.inventor, W.crazy - 0.2)));
   if (t < W.dropWord) return PLAT_HIGH;
-  if (t < W.yousee) return PLAT_HIGH - 0.11 * easeOutCubic(remap(t, W.dropWord, W.dropWord + 0.12)); // a few inches, then caught
+  if (t < W.yousee) return PLAT_HIGH - DROP * easeInCubic(remap(t, W.dropWord, W.dropWord + 0.12)); // one tooth (a few inches), then caught
+  if (t >= W.jam && t < W.modern) return PLAT_HIGH - DROP * easeInCubic(remap(t, W.teeth - 0.06, W.teeth + 0.06)); // the replay's drop, on "teeth"
   return PLAT_HIGH; // the mechanism shots and the loop
 }
-/** the rope cut in the story (0 whole .. 1 gone) and the spring opening */
-function hoistState(t: number): [number, number] {
-  if (t >= W.cutWord && t < W.yousee) return [smoothstep(W.cutWord - 0.05, W.cutWord + 0.35, t), smoothstep(W.dropWord, W.dropWord + 0.1, t)];
-  if (t >= W.yousee && t < W.cutR) return [0, 0];
-  if (t >= W.cutR && t < W.modern) return [smoothstep(W.ropeR, W.ropeR + 0.35, t), smoothstep(W.openWord - 0.3, W.openWord + 0.05, t)];
-  return [0, 0];
+/** the hoist's state over the film: [rope cut 0..1, spring open 0..1, pawls out 0..1] */
+function hoistState(t: number): [number, number, number] {
+  if (t >= W.cutWord && t < W.yousee) {
+    const k = smoothstep(W.dropWord, W.dropWord + 0.12, t); // the pawls go out as it falls, landing on a tooth's top
+    return [smoothstep(W.cutWord - 0.05, W.cutWord + 0.35, t), k, k];
+  }
+  if (t >= W.yousee && t < W.cutR) return [0, 0, 0];
+  // the mechanism, front on: the rope is cut, the spring snaps open; the pawls go out in the close-up that follows
+  if (t >= W.cutR && t < W.jam) return [smoothstep(W.ropeR, W.ropeR + 0.35, t), smoothstep(W.openWord - 0.3, W.openWord + 0.05, t), 0];
+  // the close-up: the pawl slides out over the teeth on "jamming", the platform drops one tooth on "teeth" and it lands
+  if (t >= W.jam && t < W.modern) return [1, 1, Math.min(smoothstep(W.jam, W.jam + 0.5, t), 0.35 + 0.65 * smoothstep(W.teeth - 0.06, W.teeth + 0.06, t))];
+  return [0, 0, 0];
 }
 
 function shots(): Shot[] {
@@ -267,13 +284,19 @@ function shots(): Shot[] {
       },
     },
     {
-      // "ordered them to cut the rope holding him up": down the rope to the man at the winch, the axe raised by it
+      // "ordered them to cut the rope holding him up": the man at the winch beside the taut rope. He winds the axe up,
+      // lays the blade on the rope on "rope", and holds it high on "up", trembling: the cut we are waiting for
       id: 'the axe at the rope',
-      a: W.order1, b: W.year, look: HALL_CLOSE, aperture: 2.2,
-      cam: (t) => ({ pos: move(t, W.order1, W.year, WINCH.clone().add(V(1.9, 1.7, 3.0)), WINCH.clone().add(V(1.4, 1.45, 2.4))), tgt: WINCH.clone().add(V(0.1, 1.35, 0.5)), fov: 44 }),
+      a: W.order1, b: W.year, look: { ...HALL_CLOSE, lamp: 1.4 }, aperture: 1.2,
+      cam: (t) => ({ pos: move(t, W.order1, W.year, WINCH.clone().add(V(-0.75, 1.6, 3.5)), WINCH.clone().add(V(-0.7, 1.58, 3.0))), tgt: WINCH.clone().add(V(-0.6, 1.55, 0.75)), fov: 46 }),
       act: (t, f) => {
-        f.put('cutter', CUTTER, { face: 'worried', arms: 'hammer', phase: 0.25, look: -0.4 });
-        f.put('otis', OTIS_ON(platY(t)), otisPose(t, { arms: 'point', face: 'determined' }));
+        w().lampLight.position.copy(WINCH).add(V(-1.2, 2.6, 2.2));
+        const rope = at('rope', 0);
+        let ph = lerp(0.75, 0.25, easeInOutSine(remap(t, W.order1, W.order1 + 0.6))); // the wind-up
+        ph = lerp(ph, 0.62, smoothstep(rope - 0.2, rope, t) * (1 - smoothstep(rope + 0.15, rope + 0.45, t))); // the blade laid on the rope
+        const held = t > rope + 0.45;
+        f.put('cutter', CUTTER_ROPE, { face: held ? 'worried' : 'determined', arms: 'hammer', phase: ph + (held ? 0.015 * Math.sin(t * 40) : 0), look: 0.5, turn: 0.35, tilt: held ? -0.08 : 0 });
+        f.put('otis', V(2.0, 0, 1.4), { face: 'smug', arms: 'hips' }); // where the wide finds him: no one pops in during the crane
       },
     },
     {
@@ -283,6 +306,7 @@ function shots(): Shot[] {
       cam: (t) => ({ pos: move(t, W.year, W.snaps, V(6.5, 6.5, 11.5), V(5.2, 5.0, 9.6), easeOutCubic), tgt: V(0, 3.0, 0), fov: 54 }),
       act: (t, f) => {
         f.put('otis', V(2.0, 0, 1.4), { face: 'smug', arms: 'hips' });
+        f.put('cutter', CUTTER_ROPE, { face: 'worried', arms: 'hammer', phase: 0.22, look: 0.5, turn: 0.35 }); // still at the rope as the camera cranes away
         crowd(f, t, 'neutral');
         f.put('woman', WOMAN, { face: 'neutral', arms: 'down' });
         f.put('whisper', WHISPER, { face: 'neutral', arms: 'down' });
@@ -434,17 +458,32 @@ function shots(): Shot[] {
     {
       // "jamming iron teeth into notched rails": macro on the right tooth in the teeth
       id: 'mechanism: teeth in the rail',
-      a: W.jam, b: W.modern, look: { ...HALL_CLOSE, lamp: 1.4 }, aperture: 1.4,
-      cam: (t) => ({ pos: move(t, W.jam, W.modern, V(RAIL_X - 0.3, PLAT_HIGH + SPRING_UP + 0.02, 1.7), V(RAIL_X - 0.25, PLAT_HIGH + SPRING_UP, 1.4)), tgt: V(RAIL_X - 0.1, PLAT_HIGH + SPRING_UP, 0), fov: 30 }),
-      act: () => w().lampLight.position.set(RAIL_X - 0.6, PLAT_HIGH + SPRING_UP + 0.5, 1.2),
+      a: W.jam, b: W.modern, look: { ...HALL_CLOSE, lamp: 1.4, fogDensity: 0.004, bloom: 0.08, grade: { ...HALL_CLOSE.grade, exposure: 0.96 } }, aperture: 0.6, shutterMax: 0.6,
+      cam: (t) => {
+        const y0 = PLAT_HIGH + SPRING_UP + PAWL_DY - 0.1; // the pawl's bottom before the drop
+        const jolt = t > W.teeth + 0.06 ? Math.exp(-(t - W.teeth - 0.06) * 9) * Math.sin((t - W.teeth) * 70) * 0.012 : 0;
+        const p = move(t, W.jam, W.modern - 0.3, V(RAIL_X - 0.13, y0 + 0.36, 1.05), V(RAIL_X - 0.12, y0 + 0.3, 0.92)).add(V(0, jolt, 0)); // front on and a little above: the dog's and the teeth's profiles, the floor behind
+        const whip = 2.2 * easeInOutCubic(remap(t, W.modern - 0.3, W.modern)); // leaves on a whip to the right, into the lift
+        return { pos: p, tgt: V(RAIL_X - 0.1 + whip, y0 - 0.06 + jolt, 0), fov: 32 };
+      },
+      act: () => w().lampLight.position.set(RAIL_X - 0.7, PLAT_HIGH + SPRING_UP + 0.5, 1.1),
     },
     {
-      // "almost every elevator you ride": today, inside a lift, a passenger rides up without a thought
+      // "almost every elevator you ride": a whip from 1854 into a lift today. The display over the doors rolls the year
+      // from 1854 to 2026 (the time jump in one image), the passenger presses a floor, the doors slide shut
       id: 'a modern elevator',
-      a: W.modern, b: W.brakes, look: { ...SHAFT_LOOK, hemi: 0.55, fogDensity: 0.01, grade: { ...SHAFT_LOOK.grade, exposure: 0.92 } }, aperture: 1.6,
-      cam: (t) => ({ pos: move(t, W.modern, W.brakes, LIFT.clone().add(V(-0.55, 1.45, 1.9)), LIFT.clone().add(V(-0.4, 1.4, 1.5))), tgt: LIFT.clone().add(V(0.1, 1.25, -0.3)), fov: 46 }),
+      a: W.modern, b: W.brakes, look: LIFT_LOOK, aperture: 0.9, shutterMax: 0.6,
+      cam: (t) => {
+        const k = easeInOutSine(remap(t, W.modern, W.brakes));
+        const whip = 1 - easeOutCubic(remap(t, W.modern, W.modern + 0.35)); // arrives on a whip from the left
+        return { pos: LIFT.clone().add(V(lerp(0.3, 0.2, k), lerp(1.5, 1.45, k), lerp(-1.98, -1.78, k))), tgt: LIFT.clone().add(V(0.15 - 2.4 * whip, 1.02, 1.2)), fov: 58 };
+      },
       act: (t, f) => {
-        f.put('rider', LIFT.clone().add(V(0.15, 0.06, -0.35)), { face: 'smug', arms: 'cross', look: 0.3, bob: 3 * Math.sin(t * 2) });
+        const yr = Math.round(lerp(1854, 2026, easeInOutCubic(remap(t, W.modern + 0.15, W.modern + 1.1))));
+        const press = t > W.modern + 0.55;
+        setLift(f.world, 1 - easeInOutSine(remap(t, W.modern + 0.8, W.modern + 2.0)), String(yr), press);
+        const pointing = t > W.modern + 0.25 && t < W.modern + 1.05;
+        f.put('rider', LIFT.clone().add(V(0.42, 0.06, 0.45)), { face: pointing ? 'neutral' : 'smug', arms: pointing ? 'point' : 'cross', turn: pointing ? 0.5 : 0.1, look: pointing ? 0.6 : 0, bob: 2 * Math.sin(t * 2.2) }, true); // mirrored: he points at the panel on screen left
       },
     },
     {
@@ -480,13 +519,14 @@ function shots(): Shot[] {
       ww.brakeGlow.emissiveIntensity = 0;
       ww.oldPlat.position.y = 5.5;
       setRope(ww.oldRope, V(0, 9.0, 0), V(0, 5.6, 0));
-      const [cut, open] = hoistState(t);
-      setHoist(ww, platY(t), open, cut);
+      const [cut, open, push] = hoistState(t);
+      setHoist(ww, platY(t), open, cut, push);
       act?.(t, f);
     };
   }
   joinAt(S, 'hook', W.order1, 1.0);
-  joinAt(S, 'the rope is cut', W.drops, 0.8);
+  joinAt(S, 'hook', W.year, 1.3, 2.5); // (hook + axe, now one shot) into the hall: // Diyar's QC: no hard cut to the wide; a crane back and up into the hall
+  // QC (Dec 2): the join from the winch up to the platform flew the camera through the rail beam: a hard cut on "The platform drops" instead
   joinAt(S, 'you see', W.pull, 1.0);
   return S;
 }
