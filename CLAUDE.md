@@ -19,6 +19,7 @@ This repo holds the whole Doc Zap production system. When Diyar says **"let's cr
 7. Props must be physically right: hands grip tools, nothing floats, glass looks like glass.
 8. **QC frames before and after** the final render (contact sheets of stills, then frames from the finished MP4).
 9. When Diyar sends reference reels, study them, write the lessons into `doczap/docs/STYLE.md` and apply them.
+10. **Every video gets better than the last (Diyar, Dec 2 2026).** Before building, study your own previous episode (watch it, list its mistakes and weakest shots, read its REVISIONS/LESSONS) and re-watch the Rick's Clips references (`doczap/docs/ref/ricks/`, teardowns in `style-short-film/teardown/`). Build the new one **1 vs 1** against them: measure brightness, saturation, contrast, detail density, cut rate and captions against the references, compare frames side by side, and close the biggest gaps. Log what improved in `doczap/docs/LESSONS.md`. If more references would help, ask Diyar: he will send them.
 
 ## The style (copied from 9 reference reels, Nov 23 2026: Rick's Clips + Segment Zero)
 See `doczap/docs/STYLE.md` for the full rules. In short:

@@ -143,3 +143,11 @@ A creator built a Rick's Clips clone with Claude after studying 23 of his Shorts
 - **Reason 4, six crafts, not one:** script, voice, world-building, character acting, camera and sound. The Doc Zap pipeline covers all six; audit the weakest each episode (right now: character acting and sound design).
 - **Reason 5, 150 iterations:** quality comes from fixing bugs one by one and turning each into a rule (our LESSONS/CONSTRAINTS loop). Expect weeks, not afternoons.
 - **The real lesson:** use Rick as a reference, not a target. Doc Zap should grow its own signature: the warm, measured look; the "What if…" series; a recurring explorer character; honest science with a fact-check; and our cutaway style.
+
+## Ottoman ships (Dec 2 2026): lessons for the next episode
+- Built with the style-short kit (Remotion + three.js). Measured against 3 Rick's videos: saturation 0.33 -> 0.44 (Rick's 0.47), detail density 0.043 -> 0.064 (0.085), contrast 0.19 -> 0.25 (0.22). Next: more surface detail (walls, costumes), brightness up (0.53 vs 0.60).
+- What closed the gap: a strong warm sun with low flat fill, screen-space AO, a saturated grade, and dense instanced set dressing (tufts, flowers, stones, bushes, cypresses, props) kept clear of camera paths.
+- Bugs to check every time: ships pitched the wrong way (bow buried); props or galleries placed where a camera stands; characters standing at a shore edge read as standing on water.
+- Voice: write ~135 words for a ~46 s take at Patrick's natural pace, with no "..." (each one is a long pause). Diyar cannot change the speed in Eleven v4.
+- Sound: AudioLDM effects (best of 4 takes, chosen by CLAP match) and MusicGen-small music, made locally; reject takes CLAP scores near zero (gasp, grease, oxen were weak).
+- Render in restart-safe chunks (scripts/chunks.sh): the cloud workspace restarts mid-render.
