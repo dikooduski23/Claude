@@ -1,20 +1,16 @@
 # Doc Zap: He Ordered Them to Cut the Rope (script for Patrick)
 
-**Record this:** ElevenLabs, Patrick, Eleven v4, Stability about 45-50%, Similarity as usual. Paste the text exactly; no "..." on purpose (each one makes a long pause). 154 words: about 47 s at Patrick's natural pace, about 43 s after I trim the long pauses.
+**Record this:** ElevenLabs, Patrick, Eleven v4, Stability about 45-50%, Similarity as usual. Paste the text exactly; no "..." on purpose (each one makes a long pause). 121 words (v2, Dec 2): two takes of the 154-word v1 both ran 59.8 s at Patrick's ~155 wpm, so v2 is cut to about 45-46 s with no speeding up.
 
 ```
 He stood on a platform high above a crowd, and ordered them to cut the rope holding him up.
-It's eighteen fifty-four, New York. If an elevator's rope snaps, the platform can fall.
+It's eighteen fifty-four. If an elevator's rope snaps, the platform can fall.
 So almost nobody trusts them.
 But one inventor says he's fixed it.
-Now he rides it up over a huge crowd.
-"He's crazy," someone whispers. "He's going to die."
-"Don't do it!" a woman shouts.
+"He's crazy," someone whispers. "Don't do it!" a woman shouts.
 He gives the order. The rope is cut. The platform drops.
-And stops. Just a few inches down.
-The crowd goes wild.
+And stops, just a few inches down.
 You see, a steel spring sits above him. The rope's pull keeps it flat. Cut the rope, and it snaps open, jamming iron teeth into notched rails.
-Three years later, his first passenger elevator opens on Broadway. Buildings start climbing.
 Almost every elevator you ride still has brakes that grab its rails, because one man ordered them to cut the rope holding him up.
 ```
 
