@@ -210,3 +210,12 @@ Lessons to apply in every episode:
 7. **Stylized water.** Deep saturated blue, big curling waves, white foam lines; never a flat plane.
 
 reverse-video compare across all 5 references (teardown/work/compare5.md): STEADY = 1-word captions at y 70.5 %, height ~4.4 %, 0.14 s ahead of the voice; 221 wpm while talking, talking 99 % of the time; brightness ~0.40 (skill's measure); camera always drifting. VARIES = cut rate 5.5-18.6 a minute (the newest two: 14.6-18.6), median shot 1.3-3.9 s. Ottoman ran 180 wpm at Patrick's natural pace: write tighter lines rather than speeding him up.
+
+## The modern story arc (reel sent by Diyar, Dec 2 2026: "the reason your videos don't hold attention")
+The school arc (conflict, rising action, climax, falling action, resolution) is too slow for Shorts: people swipe before the rising action. Use the modern arc instead:
+1. **Start at 70/100.** The hook drops the viewer halfway into a story that has already started (the strange act already happening, no setup).
+2. **Spike to 90 within 5-10 s:** the first peak is a contrast, a contrarian take or a shocking stat (one hit of dopamine).
+3. **Peak, release, peak, release** to the end: stack small peaks instead of one climax in the middle, and re-hook every time. The reel's spacing is a peak every 20-30 s for longer videos; in our 30-45 s Shorts that means a peak every 6-10 s.
+4. **The climax is no longer in the middle.** Plan the script as a list of peaks with their times, and check that no stretch of more than ~8 s has no peak.
+5. Hook templates named in the reel: the proof hook, the case hook, the path hook, the restart hook, the turnaround hook. Doc Zap mostly uses the case hook (a specific person mid-act); test the others.
+How the elevator episode maps onto it: 0 s already up on the platform ordering the rope cut (70) → 7-9 s an old hoist's rope snaps and the platform crashes (90) → 17 s "Don't do it!" → 21-24 s the rope is cut, the drop, the stop (the biggest peak) → 33 s the spring snaps open → 40 s every elevator's brakes grab → loop.
