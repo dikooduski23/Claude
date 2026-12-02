@@ -151,3 +151,13 @@ A creator built a Rick's Clips clone with Claude after studying 23 of his Shorts
 - Voice: write ~135 words for a ~46 s take at Patrick's natural pace, with no "..." (each one is a long pause). Diyar cannot change the speed in Eleven v4.
 - Sound: AudioLDM effects (best of 4 takes, chosen by CLAP match) and MusicGen-small music, made locally; reject takes CLAP scores near zero (gasp, grease, oxen were weak).
 - Render in restart-safe chunks (scripts/chunks.sh): the cloud workspace restarts mid-render.
+
+## Elevator / "He Ordered Them to Cut His Rope" (Dec 2 2026)
+- **Story:** chosen for proven demand (vidIQ: 1.9M and 749K-view Shorts on the topic in the last two months) and an object-paradox hook. Fresh-context fact review changed the wording: no spoken "axe" (single source), no "only rope", "almost every elevator" (hydraulic lifts have no rail brakes), no claim an assistant cut the rope (the 1854 Tribune says he sometimes cut it himself).
+- **Voice length:** two takes of a 154-word script both ran 59.8 s; Patrick reads short-sentence scripts at ~155 wpm. Budget **~120 words for 45 s**. The trimmed take: 45.2 s.
+- **Modern story arc** (STYLE.md): peaks at 0, 8, 17, 21-24, 33 and 40 s; nothing flat for more than ~8 s.
+- **Character kit:** new beard, bonnet, long dress, axe, and comic emotes (!, ?, bulb) with a pop-in. A cycling viseme on a shouting face read as a zipper: use the open 'shock' mouth plus a shake for shouts.
+- **Close-ups need their own light:** the DRAMA look made the cut/stop/teeth macros unreadable; a hand-placed lamp light (World.lampLight, positioned per shot, strength from Look.lamp) fixed them. Macro cameras looking at a box face read as nothing: frame the profile (the teeth's sawtooth seen front-on, the spring end, the rail).
+- **Kit changes:** FilmDef.fps (Root.tsx) so a film renders natively at 60 fps; chunks.sh clears Remotion's ~90 MB bundle per chunk (the disk is small); the last chunk must stop at durationInFrames-1.
+- **Speed (cloud CPU):** half-res drafts ~2.5 s/frame at 30 fps; final 1080x1920 at 60 fps, quality 0: ~5.2 s/frame, about 4 h for 45 s. Music generation alongside a render stalls both: run them one after the other.
+- **Sound:** AudioLDM is weak at crowds and voices with long prompts; short plain prompts ("a crowd cheering and clapping", "a woman screaming") scored far better on CLAP. Drop a take CLAP scores near zero.

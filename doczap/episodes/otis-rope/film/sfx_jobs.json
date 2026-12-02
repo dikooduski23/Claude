@@ -1,0 +1,20 @@
+[
+ {"name":"hall_crowd","prompt":"large indoor exhibition hall crowd murmuring, many people talking softly, echo","judge":"crowd murmur in a large hall","len":8.0},
+ {"name":"rope_creak","prompt":"thick hemp rope creaking under heavy tension, wooden pulley creak","judge":"rope creaking","len":3.0},
+ {"name":"whoosh","prompt":"fast cinematic whoosh swoosh transition sound effect","judge":"a whoosh","len":1.2},
+ {"name":"rope_snap","prompt":"a thick rope snapping with a sharp crack","judge":"a rope snapping","len":1.5},
+ {"name":"crash","prompt":"heavy wooden platform and crates crashing onto a wooden floor, loud crash and debris","judge":"wooden crash","len":2.5},
+ {"name":"murmur","prompt":"small group of men murmuring in doubt, whispering","judge":"men murmuring","len":2.5},
+ {"name":"pop","prompt":"light cartoon pop sound effect","judge":"a pop","len":1.0},
+ {"name":"ding","prompt":"bright cartoon idea ding, a small bell chime","judge":"a bell ding","len":1.5},
+ {"name":"ratchet","prompt":"mechanical ratchet clicking steadily, gears turning, winch cranking","judge":"ratchet clicking","len":3.0},
+ {"name":"scream","prompt":"a woman shouting no in fear, outdoors","judge":"a woman shouting","len":1.5},
+ {"name":"axe","prompt":"an axe chopping hard into wood, single heavy chop","judge":"an axe chop","len":1.2},
+ {"name":"drop","prompt":"heavy metal machine dropping and slamming to a stop with a loud metallic clank","judge":"a loud metal clank","len":1.5},
+ {"name":"clank","prompt":"iron latch slamming into metal teeth, heavy mechanical clunk","judge":"a heavy mechanical clunk","len":1.2},
+ {"name":"cheer","prompt":"large crowd cheering and applauding in a big hall","judge":"crowd cheering","len":4.0},
+ {"name":"spring","prompt":"metal spring boing, a steel spring snapping open","judge":"a spring boing","len":1.2},
+ {"name":"elev_ding","prompt":"modern elevator arrival ding chime","judge":"an elevator ding","len":1.5},
+ {"name":"hum","prompt":"modern elevator shaft hum, motor whir, quiet machine room","judge":"an elevator motor hum","len":4.0},
+ {"name":"brake","prompt":"heavy steel brake clamping onto a metal rail, screech then thud","judge":"a brake clamping on metal","len":1.5}
+]
