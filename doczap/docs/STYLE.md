@@ -197,3 +197,14 @@ Apply it to every script along with content-principles. Visual idea to test late
 - Their claim: every viral Short on the channels they studied ran 61 s or longer, the flops about 30 s; a rehook about every 10 s. (Rick's hits also run 57-67 s.) Doc Zap's length is Diyar's call (currently 30-45 s).
 - Script structure in the skill: Hook (0-5 s) → Build (one person/object, a new question each line) → Explain (one visible step per line) → Payoff (close, then point at the viewer's life). The answer lands in the last third.
 
+
+## Rick's Clips study, round 2 (Dec 2 2026): "Storm Oil" and "The Window" (Japan)
+Measured (frames every 3 s, 540x960): Storm Oil brightness 0.66, saturation 0.63, contrast 0.25, detail 0.068; The Window 0.47 / 0.52 / 0.22 / 0.069. With the first three (Jar, Railroads, Grave Bell: saturation ~0.47, detail ~0.085), the target is now **saturation 0.50-0.60** and **detail 0.07-0.085**. Ottoman reached 0.44 and 0.064.
+Lessons to apply in every episode:
+1. **The light tells the story.** Storm Oil goes from bright day to a deep-blue storm night with god rays, rim light and foam; the mood flips when the story flips. Plan a light change at the twist, not one look for the whole film.
+2. **Warm pools in cool worlds.** The Window is blue and purple night with warm practical lights (shop windows, neon, fluorescent strips, a lit service hatch). Every night or indoor shot needs at least one warm practical light the characters stand in.
+3. **Very close, cropped framing.** Faces fill half the frame and are cut by the edges; over-the-shoulder shots with a blurred foreground head or prop give depth. Ottoman framed characters too small and too centred.
+4. **Macro hero objects.** The key object (the bowl of broth, the pot of oil) gets a full-frame close-up with a glow. Do the same for each episode's mechanism object.
+5. **Dense, readable worlds.** Every surface carries props and in-world signs (PRIZE HALL, THANK YOU, STORM OIL tin). Signs are allowed when they are in the world, not overlays.
+6. **Costume props make characters.** Chef hat, bicorne with a badge, parrot, sunglasses, uniform buttons: each character has one strong silhouette prop and a clear colour.
+7. **Stylized water.** Deep saturated blue, big curling waves, white foam lines; never a flat plane.
