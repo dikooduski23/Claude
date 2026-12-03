@@ -195,8 +195,8 @@ const SKYLOOK: Look = {
   // 1 vs 1 (Dec 3): ours measured brightness 0.68 / saturation 0.33 to Rick's 0.39 / 0.50, the skies milky: a deep
   // blue sky, less haze, less exposure, more saturation and contrast, stronger ink
   fog: '#8ab8e8', fogDensity: 0.0007, clear: '#5a9ae0', tint: [1.03, 1.0, 0.96],
-  ink: 0.8, bloom: 0.2, bloomThreshold: 1.2,
-  grade: { exposure: 0.86, lift: 0.02, gain: 1.0, sat: 1.5, contrast: 1.12, gamma: 1.04, warm: 0.03, liftTint: [0.94, 0.9, 1.08] },
+  ink: 1.0, inkWidth: 1.7, bloom: 0.12, bloomThreshold: 1.25,
+  grade: { exposure: 0.86, lift: 0.085, gain: 1.0, sat: 1.78, contrast: 1.0, gamma: 1.02, warm: 0.03, liftTint: [0.94, 0.9, 1.08] },
   shadow: [SKY.x, SKY.z, 9],
   sky: { top: '#1248a8', horizon: '#64a8e6', bottom: '#8ab8e8', clouds: 0.55, cloudCol: '#ffffff', stars: 0, moon: 0, bands: 0 },
   lamp: 0,
@@ -206,10 +206,10 @@ const FIELD: Look = {
   ...SKYLOOK,
   hemiSky: '#ffe8c8', hemiGround: '#6a7a3a', hemi: 0.85, envKind: 'warm', env: 0.6,
   key: 3.3, keyColor: '#ffe6c0',
-  fog: '#c8c0a8', fogDensity: 0.006, clear: '#c8c0a8', tint: [1.04, 0.99, 0.92],
-  grade: { exposure: 0.95, lift: 0.025, gain: 1.0, sat: 1.5, contrast: 1.12, gamma: 1.0, warm: 0.035, liftTint: [0.95, 0.86, 1.06] },
+  fog: '#b8c8d8', fogDensity: 0.0035, clear: '#c8c0a8', tint: [1.04, 0.99, 0.92],
+  grade: { exposure: 0.97, lift: 0.085, gain: 1.0, sat: 2.0, contrast: 1.0, gamma: 0.98, warm: 0.035, liftTint: [0.95, 0.86, 1.06] },
   shadow: [0, 0, 18],
-  sky: { top: '#1a5cbc', horizon: '#a8cce8', bottom: '#c8c0a8', clouds: 0.5, cloudCol: '#fff6e8', stars: 0, moon: 0, bands: 0 },
+  sky: { top: '#0e4cc0', horizon: '#6cb0ec', bottom: '#c8c0a8', clouds: 0.5, cloudCol: '#ffffff', stars: 0, moon: 0, bands: 0 }, // Rick's skies: deep, saturated blue
   ao: 0.85, aoRadius: 0.7,
 };
 const FIELD_CLOSE: Look = { ...FIELD, shadow: [0, 2, 6] };
@@ -217,21 +217,22 @@ const TEST_LOOK: Look = { ...FIELD, shadow: [TEST.x, TEST.z, 5] };
 /** the low point: overcast, cold and hard */
 const CRASH_LOOK: Look = {
   ...FIELD,
-  hemiSky: '#8a90a8', hemiGround: '#3a3a2a', hemi: 0.6, envKind: 'day', env: 0.4,
-  key: 1.5, keyColor: '#d4dcff',
-  fog: '#7a7c8c', fogDensity: 0.02, clear: '#6a6e80', tint: [0.94, 0.94, 1.0],
-  grade: { exposure: 0.98, lift: 0.06, gain: 1.0, sat: 1.18, contrast: 1.14, warm: -0.015, liftTint: [0.9, 0.86, 1.12] },
+  hemiSky: '#a8b0d8', hemiGround: '#5a7a2a', hemi: 1.0, envKind: 'day', env: 0.6,
+  key: 2.6, keyColor: '#e4e4ff',
+  fog: '#8a90b0', fogDensity: 0.012, clear: '#6a6e80', tint: [0.96, 0.96, 1.0],
+  grade: { exposure: 1.1, lift: 0.1, gain: 1.0, sat: 2.2, contrast: 1.0, gamma: 0.95, warm: 0.0, liftTint: [0.9, 0.86, 1.12] },
   shadow: [CRASH.x, CRASH.z, 10],
-  sky: { top: '#4a5068', horizon: '#9a9cac', bottom: '#7a7c8c', clouds: 0.85, cloudCol: '#c8c8d0', stars: 0, moon: 0, bands: 0 },
+  sky: { top: '#1e56c0', horizon: '#8cc0f0', bottom: '#7a8cac', clouds: 0.5, cloudCol: '#f4f2fa', stars: 0, moon: 0, bands: 0 },
 };
 const SHOP: Look = {
   ...ROOM,
-  hemiSky: '#ffe0bc', hemiGround: '#3a2a22', hemi: 0.8, envKind: 'warm', env: 0.55,
-  key: 2.2, keyColor: '#fff2dc', keyDir: V(0.1, 0.75, 0.65).normalize(),
+  hemiSky: '#ffe0bc', hemiGround: '#5a3a28', hemi: 1.1, envKind: 'warm', env: 0.7,
+  key: 2.6, keyColor: '#fff2dc', keyDir: V(0.1, 0.75, 0.65).normalize(),
   fog: '#6a4a38', fogDensity: 0.022, clear: '#4a3428', tint: [1.04, 0.97, 0.9],
-  grade: { exposure: 1.14, lift: 0.04, gain: 1.0, sat: 1.4, contrast: 1.08, gamma: 0.95, warm: 0.03, liftTint: [0.98, 0.86, 1.04] },
+  grade: { exposure: 1.4, lift: 0.07, gain: 1.0, sat: 1.3, contrast: 1.0, gamma: 0.9, warm: 0.04, liftTint: [0.98, 0.86, 1.04] },
   shadow: [WORKSHOP.x, WORKSHOP.z, 13],
-  ink: 0.8,
+  ink: 1.0,
+  inkWidth: 1.7,
   lamp: 1,
   ao: 0.85, aoRadius: 0.7,
 };
@@ -350,10 +351,10 @@ function shots(): Shot[] {
       // frame 1: in front of the plane, the slow blades between us and him; he is already firing through them
       id: 'hook: firing through the blades',
       a: W.open, b: W.purpose, look: SKYLOOK, aperture: 1.0, shutterMax: 0.3,
-      cam: (t) => ({ pos: move(t, W.open, W.purpose, sky(0.4, 1.0, 3.3), sky(0.22, 0.95, 2.65), easeInOutSine), tgt: sky(0, 0.72, -0.3), fov: 40 }),
+      cam: (t) => ({ pos: move(t, W.open, W.purpose, sky(0.4, 1.0, 3.3), sky(0.22, 0.95, 2.65), easeInOutSine), tgt: sky(0, 0.8, -0.55), fov: 29 }), // a long lens: his face big, like Rick's hooks // a long lens: his face big, like Rick's hooks
       act: (t, f) => {
         seated(f, hero(), { face: 'determined', arms: 'down', look: 0.1 });
-        fire(t, W.fired, hero(), 22, 0.4);
+        fire(t, W.fired, hero(), 22, 0.07, false); // short-lived, no glancing: the tracers vanish past the blades, never into the lens
       },
     },
     {
@@ -444,7 +445,7 @@ function shots(): Shot[] {
     {
       // "'He'll shoot himself down,' the other pilots laugh": two pilots, one says it, both crack up
       id: 'the other pilots laugh',
-      a: W.laugh, b: W.april, look: FIELD_CLOSE, aperture: 2.0,
+      a: W.laugh, b: W.april, look: FIELD_CLOSE, aperture: 3.6, // a soft background, the faces pop (Rick's close shots)
       cam: (t) => ({ pos: move(t, W.laugh, W.april, V(-4.4, 1.55, 11.4), V(-4.7, 1.5, 10.6)), tgt: V(-5.6, 1.3, 6.7), fov: 46 }),
       act: (t, f) => {
         const talking = t < W.laugh + 1.2;
@@ -554,7 +555,7 @@ function shots(): Shot[] {
     {
       // "and they build something better": the idea (a light bulb), then the new Eindecker, its gun behind the blades
       id: 'they build something better',
-      a: W.build, b: W.yousee, look: { ...SHOP, key: 2.6, grade: { ...SHOP.grade, exposure: 1.08 } }, aperture: 1.2,
+      a: W.build, b: W.yousee, look: { ...SHOP, key: 2.9, grade: { ...SHOP.grade, exposure: 1.5 } }, aperture: 1.2,
       cam: (t) => ({ pos: move(t, W.build, W.yousee, WORKSHOP.clone().add(V(4.4, 2.1, 10.8)), WORKSHOP.clone().add(V(4.8, 1.85, 10.1)), easeInOutSine), tgt: WORKSHOP.clone().add(V(5.9, 1.45, 6.8)), fov: 50 }),
       act: (t, f) => {
         f.put('eng1', WORKSHOP.clone().add(V(5.35, 0, 7.85)), { face: t > W.better ? 'laugh' : 'determined', arms: t > W.better ? 'raise' : 'point', turn: 0.4, emote: 'bulb', emoteK: smoothstep(W.build + 0.1, W.build + 0.35, t) });
@@ -624,10 +625,10 @@ function shots(): Shot[] {
       // "...who fired straight into his own propeller": frame 1's framing, firing, so the loop lands on the hook
       id: 'loop: firing through the blades',
       a: W.pilot2, b: W.end, look: SKYLOOK, aperture: 1.0, shutterMax: 0.3,
-      cam: (t) => ({ pos: move(t, W.pilot2, W.end, sky(0.6, 1.08, 4.0), sky(0.4, 1.0, 3.3), easeInOutSine), tgt: sky(0, 0.72, -0.3), fov: 40 }),
+      cam: (t) => ({ pos: move(t, W.pilot2, W.end, sky(0.6, 1.08, 4.0), sky(0.4, 1.0, 3.3), easeInOutSine), tgt: sky(0, 0.8, -0.55), fov: lerp(36, 29, easeInOutSine(remap(t, W.pilot2, W.end))) }),
       act: (t, f) => {
         seated(f, hero(), { face: 'determined', arms: 'down', look: 0.1 });
-        fire(t, at('fired', 1), hero(), 22, 0.4);
+        fire(t, at('fired', 1), hero(), 22, 0.07, false);
       },
     },
   ];
@@ -891,6 +892,7 @@ export class Film {
       clear: new THREE.Color(p.look.clear),
       ink: p.look.ink,
       inkFar: 60,
+      inkWidth: p.look.inkWidth ?? 1,
       bloom: p.look.bloom,
       bloomThreshold: p.look.bloomThreshold,
       focus: p.focus ? p.focus(t) : cam.pos.distanceTo(cam.tgt),
@@ -939,6 +941,7 @@ export class Film {
       const s = s0.part ? s0.part(t) : s0;
       const g: Grade = { ...DEFAULT_GRADE, ...s.look.grade, ...(s.grade ? s.grade(t) : {}) };
       for (const k of ['exposure', 'gamma', 'lift', 'contrast', 'sat'] as const) g[k] = (g[k] ?? 1) * (this.trim[k] ?? 1);
+      g.vignette = g.vignette ?? 0.4; // 1 vs 1: Rick's corners sit at ~0.73 of the centre, ours were brighter than it
       return g;
     };
     if (two) {

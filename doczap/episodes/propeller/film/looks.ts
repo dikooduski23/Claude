@@ -27,6 +27,7 @@ export interface Look {
   sky: SkyLook;
   lamp: number; // the set's practical lights (the lamp post, the window): 0 off, 1 on
   ao?: number; aoRadius?: number; // Doc Zap: screen-space ambient occlusion (core.ts)
+  inkWidth?: number; // Doc Zap: ink line width multiplier (core.ts)
 }
 /** Daylight (as solved by a daylight test film built on this kit): a high warm sun, a pale blue fill and haze. The
  *  set's ink is lighter than at night (daylight reads as soft 3D); the cast keep their own outlines. */

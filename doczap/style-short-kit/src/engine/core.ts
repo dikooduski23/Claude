@@ -20,6 +20,8 @@ export interface Grade {
   liftTint?: [number, number, number];
   /** midtone power after contrast: under 1 brightens the mids without moving black or white */
   gamma?: number;
+  /** Doc Zap (Dec 3 2026): darker corners, 0 off. Rick's frames measure corners at ~0.73 of the centre */
+  vignette?: number;
 }
 
 export const DEFAULT_GRADE: Grade = { exposure: 1, lift: 0.06, gain: 1, sat: 1, warm: 0, flash: 0, contrast: 1 };
@@ -36,6 +38,8 @@ export interface ViewOpts {
    *  the "lit by the sky" depth of the Rick's reference sets. aoRadius in metres (default 0.7). */
   ao?: number;
   aoRadius?: number;
+  /** Doc Zap (Dec 3 2026): ink line width, x the default 2 px (Rick's outlines are about 3-4 px at 1080 wide) */
+  inkWidth?: number;
 }
 
 export class Core {
@@ -55,6 +59,8 @@ export class Core {
   private accTarget2: THREE.WebGLRenderTarget;
   private layer = 0;
   private inkQuad: FullScreenQuad;
+  private inkBase = 2;
+  private hiddenMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   private accQuad: FullScreenQuad;
   private finalQuad: FullScreenQuad;
   private inkMat: THREE.ShaderMaterial;
@@ -76,6 +82,7 @@ export class Core {
     this.W = Math.round(o.width * o.scale);
     this.H = Math.round(o.height * o.scale);
     const { W, H } = this;
+    this.inkBase = 2.0 * o.scale;
     this.camera = new THREE.PerspectiveCamera(45, o.width / o.height, 0.05, 600);
 
     const rt = (opts: THREE.RenderTargetOptions = {}) =>
@@ -211,10 +218,11 @@ export class Core {
         uGamma: { value: 1 },
         uLiftTint: { value: new THREE.Vector3(1, 1, 1) },
         uMix: { value: 1 },
+        uVig: { value: 0 },
       },
       vertexShader: quadVert,
       fragmentShader: /* glsl */ `
-        uniform sampler2D tAcc; uniform vec2 uOut;
+        uniform sampler2D tAcc; uniform vec2 uOut; uniform float uVig;
         uniform float uExposure; uniform float uLift; uniform float uGain; uniform float uSat; uniform float uWarm; uniform float uFlash; uniform float uContrast; uniform vec3 uLiftTint; uniform float uGamma; uniform float uMix;
         varying vec2 vUv;
         vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
@@ -231,6 +239,7 @@ export class Core {
           float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
           c = mix(vec3(l), c, uSat);
           c += vec3(uWarm, uWarm * 0.25, -uWarm * 0.6);
+          c *= 1.0 - uVig * smoothstep(0.45, 1.45, length((vUv - 0.5) * 2.0));
           vec3 lf = uLift * uLiftTint;
           c = lf + c * (uGain - lf);
           // a flash of fire light: the fill burns hot and warm, the ink lines stay dark (a flat white veil
@@ -257,7 +266,9 @@ export class Core {
     scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh || !m.layers.isEnabled(0)) return;
-      this.swaps.push({ mesh: m, normal: (m.userData.normalMaterial as THREE.Material) ?? this.normalMat });
+      // Doc Zap (Dec 3 2026): userData.noInk meshes (grass blades) are invisible to the normal/depth pass, so they get no
+      // ink outline, AO or depth edge: painted grass, not a field of outlined spikes
+      this.swaps.push({ mesh: m, normal: m.userData.noInk ? this.hiddenMat : ((m.userData.normalMaterial as THREE.Material) ?? this.normalMat) });
     });
   }
 
@@ -332,6 +343,7 @@ export class Core {
     // 3. ink
     const u = this.inkMat.uniforms;
     u.uStrength.value = o.ink;
+    u.uW.value = this.inkBase * (o.inkWidth ?? 1);
     u.uInkFar.value = o.inkFar;
     u.uFocus.value = Math.max(0.2, o.focus ?? 3);
     u.uAperture.value = o.aperture ?? 0;
@@ -372,6 +384,7 @@ export class Core {
       fm.uFlash.value = gg.flash;
       fm.uContrast.value = gg.contrast;
       fm.uGamma.value = gg.gamma ?? 1;
+      fm.uVig.value = gg.vignette ?? 0;
       const lt = gg.liftTint ?? [1, 1, 1];
       fm.uLiftTint.value.set(lt[0], lt[1], lt[2]);
       this.finalQuad.render(r);

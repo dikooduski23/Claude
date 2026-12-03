@@ -219,3 +219,16 @@ The school arc (conflict, rising action, climax, falling action, resolution) is 
 4. **The climax is no longer in the middle.** Plan the script as a list of peaks with their times, and check that no stretch of more than ~8 s has no peak.
 5. Hook templates named in the reel: the proof hook, the case hook, the path hook, the restart hook, the turnaround hook. Doc Zap mostly uses the case hook (a specific person mid-act); test the others.
 How the elevator episode maps onto it: 0 s already up on the platform ordering the rope cut (70) → 7-9 s an old hoist's rope snaps and the platform crashes (90) → 17 s "Don't do it!" → 21-24 s the rope is cut, the drop, the stop (the biggest peak) → 33 s the spring snaps open → 40 s every elevator's brakes grab → loop.
+
+## Rick's round 3: 6 new references and a 13-round stills loop (Dec 3 2026)
+Measured on 6 new Rick's Shorts (Diyar, Dec 3), top 62 % of the frame, 2 fps:
+- **Black floor 0.09–0.17** (lifted, never crushed) and **contrast ~0.17–0.21** (soft). Ours were 0.05 and 0.27.
+- **Vignette:** corners sit at 0.64–0.82 of the centre's brightness (median ~0.73); ours were 1.07 (brighter corners). The engine now has `Grade.vignette` (default 0.4 in the prop film).
+- **Brightness 0.40–0.55, saturation 0.39–0.55, edge detail 3.4–6.6 %.**
+- **Grass is a vivid lime lawn.** Painted grass has no ink outline on each blade (`userData.noInk`) and its normals point up, so it lights like the ground.
+- **Skies:** deep saturated blue with puffy white clouds, not pale haze.
+- **Flying shots fly low** over rolling hills, woods and hedgerows, never empty sky (the camera altitude was 300 m and is now 70 m).
+- **Close shots:** a long lens on the face (hooks at fov ~29), the background softened (aperture 3.6), faces pop.
+- **Outlines:** the set ink is thicker (`inkWidth` 1.7, about 3.4 px at 1080 wide).
+- **Every background has things to read:** bunting, signs, parked vehicles, props, window panes with a view outside.
+- **Stills loop:** render 5 key frames at half size (~2.5 min), set each beside a matched Rick's frame (`out/loop/compare.py`), measure, and fix the biggest gap. 13 rounds took the honest score from 6.7 to about 8.5. The gap left to 9.5 is hand-built environment density (rock walls, shelves full of props) and acting with props.

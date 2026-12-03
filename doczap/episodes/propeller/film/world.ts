@@ -19,7 +19,7 @@ export const MOON_DIR = V(0.3, 0.55, -0.78).normalize();
 export const MOON_SKY = V(0.25, 0.3, -0.92).normalize();
 
 export const AIRFIELD = V(0, 0, 0);
-export const SKY = V(600, 300, 0);
+export const SKY = V(600, 70, 0); // 1 vs 1: low enough that the countryside reads behind the planes, like Rick's flying shots
 export const TEST = V(-300, 0, 0);
 export const CRASH = V(1200, 0, 0);
 export const WORKSHOP = V(1600, 0, 0);
@@ -104,6 +104,13 @@ const gunMetal = std('#2a2c32', 0.4, 0.7);
 const brass = std('#c8a050', 0.3, 0.75);
 const rubber = std('#1e1e22', 0.9);
 
+/** every normal pointing up: grass lit like the ground it grows from, with no ink edge on each blade */
+function upNormals(g: THREE.BufferGeometry) {
+  const n = g.attributes.normal as THREE.BufferAttribute;
+  for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+  n.needsUpdate = true;
+}
+
 /** soft smoke: billboards with a feathered grey puff (solid spheres read as a stack of balls in close shots) */
 let smokeTex: THREE.CanvasTexture | null = null;
 function smokePuff(parent: THREE.Object3D, x: number, y: number, z: number, size: number, shade = '#8a8486', opacity = 0.75) {
@@ -179,7 +186,7 @@ function machineGun(parent: THREE.Object3D) {
   const muzzle = new THREE.Object3D();
   muzzle.position.set(0, 0.01, 0.82);
   g.add(muzzle);
-  const flash = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.24, 10), new THREE.MeshStandardMaterial({ color: '#fff0b0', emissive: '#ffb040', emissiveIntensity: 3, transparent: true, opacity: 0.85, depthWrite: false }));
+  const flash = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.2, 10), new THREE.MeshStandardMaterial({ color: '#fff0b0', emissive: '#ffb040', emissiveIntensity: 2.2, transparent: true, opacity: 0.85, depthWrite: false }));
   flash.rotation.x = Math.PI / 2;
   flash.position.set(0, 0.01, 0.98);
   flash.visible = false;
@@ -404,7 +411,7 @@ export function buildWorld(scene: THREE.Scene): World {
   scene.add(root);
 
   // ---------------- the airfield: grass, canvas hangars, a windsock, drums, the tricolour, a line of trees
-  const grassTex = paint('grass', { seed: 91, grime: 0, tint: '#e8f0a0' });
+  const grassTex = paint('grass', { seed: 91, grime: 0, tint: '#c0f080' }); // Rick's lawns are a vivid lime green
   const gg = new THREE.PlaneGeometry(400, 400);
   gg.rotateX(-Math.PI / 2);
   planeUVs(gg, 400, 400);
@@ -452,13 +459,20 @@ export function buildWorld(scene: THREE.Scene): World {
   flag.geometry.computeVertexNormals();
   // a line of poplars along the field's edge, and grass tufts near the camera
   const leaf = std('#4a7a34', 0.85);
+  const leaf2 = std('#6a9a3c', 0.85);
   for (let i = 0; i < 26; i++) {
     const x = -60 + i * 5 + R() * 2;
     mesh(new THREE.CylinderGeometry(0.15, 0.2, 2, 6), darkWood, root, x, 1, -45);
-    const c = mesh(new THREE.ConeGeometry(1.4, 9, 10), leaf, root, x, 6.5, -45);
-    c.scale.setScalar(0.8 + R() * 0.4);
+    // a poplar: a column of leafy clumps in two greens (a plain cone read as a toy tree)
+    const sc = 0.8 + R() * 0.4;
+    for (let k = 0; k < 7; k++) {
+      const cl = mesh(new THREE.IcosahedronGeometry(1.25 - Math.abs(k - 2.5) * 0.16, 1), k % 2 ? leaf : leaf2, root, x + (R() - 0.5) * 0.5, (2.6 + k * 1.15) * sc, -45 + (R() - 0.5) * 0.5);
+      cl.scale.set(sc, sc * 1.25, sc);
+      cl.rotation.set(R() * 3, R() * 3, R() * 3);
+    }
   }
-  const tuftG = new THREE.ConeGeometry(0.05, 0.4, 3);
+  const tuftG = new THREE.ConeGeometry(0.018, 0.22, 3);
+  upNormals(tuftG);
   tuftG.translate(0, 0.2, 0);
   const tufts = new THREE.InstancedMesh(tuftG, std('#7aa040', 0.9), 2600);
   const m4 = new THREE.Matrix4();
@@ -468,12 +482,53 @@ export function buildWorld(scene: THREE.Scene): World {
     tufts.setMatrixAt(i, m4);
   }
   tufts.receiveShadow = true;
+  tufts.userData.noInk = true;
   root.add(tufts);
 
   // his Morane parked on the field (wedges on), and the same plane in the sky
+  // bunting between the flagpole and the hangars, and a painted sign: the background has things to read
+  {
+    const flagCols = ['#2c4a8e', '#f4ecd8', '#c8323a'];
+    const pts = [V(-0.8, 6.8, -10), V(-14, 5.2, -12.5)];
+    for (const [p0, p1] of [[pts[0], pts[1]], [V(-0.8, 6.8, -10), V(12, 5.0, -13)]] as [THREE.Vector3, THREE.Vector3][]) {
+      const n = 26;
+      for (let i = 0; i < n; i++) {
+        const k = (i + 0.5) / n;
+        const p = p0.clone().lerp(p1, k); p.y -= Math.sin(k * Math.PI) * 1.2;
+        const fg = new THREE.BufferGeometry();
+        fg.setAttribute('position', new THREE.Float32BufferAttribute([-0.22, 0, 0, 0.22, 0, 0, 0, -0.5, 0], 3));
+        fg.computeVertexNormals();
+        const f = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color: flagCols[i % 3], side: THREE.DoubleSide, roughness: 0.8 }));
+        f.position.copy(p); f.lookAt(p.clone().add(V(0, 0, 1))); root.add(f);
+      }
+      const rope = mesh(new THREE.CylinderGeometry(0.01, 0.01, p0.distanceTo(p1), 4), std('#3a2a1a'), root, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2 - 0.75, (p0.z + p1.z) / 2, false);
+      rope.lookAt(p1.clone().setY((p0.y + p1.y) / 2 - 0.75)); rope.rotateX(Math.PI / 2);
+    }
+    const sign = mesh(new THREE.PlaneGeometry(3.4, 1.0), new THREE.MeshStandardMaterial({ map: canvasTexture(512, 150, (c) => {
+      c.fillStyle = '#f0e2c0'; c.fillRect(0, 0, 512, 150); c.strokeStyle = '#6a2a1e'; c.lineWidth = 10; c.strokeRect(6, 6, 500, 138);
+      c.fillStyle = '#2c4a8e'; c.font = 'bold 70px Georgia'; c.textAlign = 'center'; c.fillText('AÉRODROME', 256, 100);
+    }), roughness: 0.8 }), root, -6, 4.2, -15.9, false);
+    void sign;
+    for (const x of [-7.6, -4.4]) box(0.15, 4.2, 0.15, darkWood, root, x, 2.1, -16);
+    // a bicycle against a hangar, oil drums, a spare propeller on a trestle
+    for (const [x, z] of [[-3.5, -10.5], [-3.0, -10.8], [-3.3, -11.3]]) mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.9, 14), std('#8a3a2a', 0.6, 0.3), root, x, 0.45, z);
+    const spareProp = propeller(false); spareProp.disc.visible = false; spareProp.group.position.set(-12, 1.1, -9); spareProp.group.rotation.set(0, 0.4, 1.2); root.add(spareProp.group);
+    box(1.6, 0.08, 0.5, darkWood, root, -12, 0.75, -9.1);
+  }
+  // a second Morane parked by the hangars, and a fuel truck: the field looks in use
+  const spare = morane(root, false, 0);
+  spare.group.position.set(-9, 1.55, -5);
+  spare.group.rotation.set(-0.12, 0.9, 0);
+  spare.disc.visible = false;
+  const truck = new THREE.Group(); truck.position.set(9, 0, -7); truck.rotation.y = -0.6; root.add(truck);
+  box(2.2, 1.3, 1.6, std('#3a5a3a', 0.6, 0.2), truck, -1.0, 1.15, 0);
+  box(0.9, 0.9, 1.5, std('#3a5a3a', 0.6, 0.2), truck, 0.7, 0.95, 0);
+  mesh(new THREE.CylinderGeometry(0.6, 0.6, 2.0, 16), std('#b8382e', 0.5, 0.3), truck, -1.0, 2.1, 0).rotation.z = Math.PI / 2;
+  for (const [wx, wz] of [[-1.6, 0.8], [-1.6, -0.8], [0.6, 0.8], [0.6, -0.8]]) { const wh = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.2, 14), rubber, truck, wx, 0.42, wz); wh.rotation.x = Math.PI / 2; }
   const heroGround = morane(root, true, 0);
   heroGround.group.position.set(2, 1.55, 2);
   heroGround.group.rotation.set(-0.12, 0.5, 0); // tail down on its skid
+  heroGround.disc.visible = false; // parked: the engine is off
   const sky = new THREE.Group();
   sky.position.copy(SKY);
   root.add(sky);
@@ -500,6 +555,32 @@ export function buildWorld(scene: THREE.Scene): World {
   const land = new THREE.PlaneGeometry(6000, 6000);
   land.rotateX(-Math.PI / 2);
   const landMesh = mesh(land, new THREE.MeshStandardMaterial({ map: fieldsTex, roughness: 1 }), root, SKY.x, -2, SKY.z, false); // under every set's own ground
+  // rolling hills, woods and hedges on the land (children of it, so they stream past with it)
+  {
+    const hillM = new THREE.MeshStandardMaterial({ color: '#6aa040', roughness: 1 });
+    const hillM2 = new THREE.MeshStandardMaterial({ color: '#8ab84a', roughness: 1 });
+    for (let i = 0; i < 70; i++) {
+      const hx = (R() - 0.5) * 560, hz = -400 + R() * 2400; // kept within 280 m of the flight line: the other sets (x -300, 0, 1200+) never see them
+      if (Math.abs(hx) < 60) continue;
+      const h = mesh(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), i % 2 ? hillM : hillM2, landMesh, hx, 0, hz, false);
+      h.scale.set(40 + R() * 70, 8 + R() * 22, 50 + R() * 90);
+    }
+    const treeG = new THREE.IcosahedronGeometry(1, 1);
+    const trees = new THREE.InstancedMesh(treeG, new THREE.MeshStandardMaterial({ color: '#3e7a30', roughness: 0.9 }), 5000);
+    const m4t = new THREE.Matrix4();
+    for (let i = 0; i < 5000; i++) {
+      // clumps: woods and hedgerow lines
+      const c = Math.floor(i / 50), r2 = rng(c * 7 + 3);
+      const cx2 = (r2() - 0.5) * 500, cz2 = -300 + r2() * 1800;
+      const line = c % 3 === 0;
+      const x = line ? cx2 + (i % 50) * 4 : cx2 + (R() - 0.5) * 60, z = line ? cz2 : cz2 + (R() - 0.5) * 60;
+      if (Math.abs(x) < 25 || Math.abs(x) > 270) { m4t.makeScale(0, 0, 0); trees.setMatrixAt(i, m4t); continue; }
+      const sz = 3 + R() * 4;
+      m4t.compose(V(x, sz * 0.8, z), new THREE.Quaternion(), V(sz, sz * 1.2, sz));
+      trees.setMatrixAt(i, m4t);
+    }
+    landMesh.add(trees);
+  }
   // clouds: clusters of soft white blobs around the flight path
   const clouds = new THREE.Group();
   clouds.position.copy(SKY);
@@ -508,7 +589,7 @@ export function buildWorld(scene: THREE.Scene): World {
   for (let i = 0; i < 70; i++) {
     const cg = new THREE.Group();
     const cx = (R() - 0.5) * 400;
-    const cy = Math.abs(cx) < 35 ? -45 - R() * 40 : -30 - R() * 60 + (i % 3) * 30;
+    const cy = Math.abs(cx) < 35 ? 30 + R() * 50 : 12 + R() * 60; // above the low flight path
     cg.position.set(cx, cy, -250 + R() * 1000);
     for (let k = 0; k < 6; k++) {
       const b = mesh(new THREE.IcosahedronGeometry(6 + R() * 6, 2), cloudM, cg, (R() - 0.5) * 18, (R() - 0.3) * 5, (R() - 0.5) * 12, false);
@@ -518,10 +599,10 @@ export function buildWorld(scene: THREE.Scene): World {
   }
 
   // tracers and sparks (the film moves them)
-  const tracerM = new THREE.MeshStandardMaterial({ color: '#fff0b0', emissive: '#ffb040', emissiveIntensity: 2.6 });
+  const tracerM = new THREE.MeshStandardMaterial({ color: '#fff0b0', emissive: '#ffb040', emissiveIntensity: 1.8 });
   const tracers: THREE.Mesh[] = [];
   for (let i = 0; i < 10; i++) {
-    const t = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.7, 6), tracerM, root, 0, -500, 0, false);
+    const t = mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.6, 6), tracerM, root, 0, -500, 0, false);
     t.rotation.x = Math.PI / 2;
     tracers.push(t);
   }
@@ -559,7 +640,7 @@ export function buildWorld(scene: THREE.Scene): World {
   const crash = new THREE.Group();
   crash.position.copy(CRASH);
   root.add(crash);
-  mesh(gg.clone(), paint('grass', { seed: 94, grime: 0.1, tint: '#d0d890' }), crash, 0, 0, 0, false);
+  mesh(gg.clone(), paint('grass', { seed: 94, grime: 0.05, tint: '#b8e878' }), crash, 0, 0, 0, false);
   const heroCrash = morane(crash, true, 3);
   heroCrash.group.position.set(0, 1.4, 0);
   heroCrash.group.rotation.set(-0.16, -0.6, 0.06);
@@ -587,7 +668,16 @@ export function buildWorld(scene: THREE.Scene): World {
   fl.rotateX(-Math.PI / 2);
   planeUVs(fl, 30, 24);
   mesh(fl, floorM, ws, 0, 0, 0, false);
-  const windowGlass = new THREE.MeshStandardMaterial({ color: '#a8c8e0', emissive: '#bcd8f0', emissiveIntensity: 0.7, roughness: 0.2 });
+  // the windows: small iron-framed panes with the yard outside (sky, trees, a chimney), not blank white
+  const winTex = canvasTexture(256, 448, (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 448); g.addColorStop(0, '#6aa8e8'); g.addColorStop(0.7, '#cfe4f4'); g.addColorStop(1, '#e8f0e0');
+    c.fillStyle = g; c.fillRect(0, 0, 256, 448);
+    c.fillStyle = '#9a5a44'; c.fillRect(150, 160, 34, 220); c.fillStyle = '#7a4a38'; c.fillRect(146, 150, 42, 16);
+    c.fillStyle = '#5a8a44'; for (let i = 0; i < 9; i++) { c.beginPath(); c.ellipse(i * 34, 380, 40, 60, 0, 0, 6.3); c.fill(); }
+    c.fillStyle = 'rgba(255,255,255,0.18)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(110, 0); c.lineTo(0, 200); c.fill();
+    c.fillStyle = '#2a2a30'; for (let x = 0; x <= 256; x += 64) c.fillRect(x - 5, 0, 10, 448); for (let y = 0; y <= 448; y += 64) c.fillRect(0, y - 5, 256, 10);
+  });
+  const windowGlass = new THREE.MeshStandardMaterial({ map: winTex, emissiveMap: winTex, color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.7, roughness: 0.3 });
   box(30, 9, 0.4, brick, ws, 0, 4.5, -12);
   box(0.4, 9, 24, brick, ws, -15, 4.5, 0);
   box(0.4, 9, 24, brick, ws, 15, 4.5, 0);
@@ -730,11 +820,12 @@ export function buildWorld(scene: THREE.Scene): World {
   /** meadow flowers and tall grass, instanced, around a centre */
   const meadow = (parent: THREE.Object3D, cx: number, cz: number, w: number, d: number, n: number, seed: number) => {
     const r = rng(seed);
-    const stemG = new THREE.CylinderGeometry(0.008, 0.012, 0.5, 4); stemG.translate(0, 0.25, 0);
-    const headG = new THREE.IcosahedronGeometry(0.032, 1);
-    const bladeG = new THREE.ConeGeometry(0.035, 0.7, 3); bladeG.translate(0, 0.35, 0);
+    const stemG = new THREE.CylinderGeometry(0.006, 0.009, 0.36, 4); stemG.translate(0, 0.18, 0);
+    const headG = new THREE.IcosahedronGeometry(0.026, 1);
+    const bladeG = new THREE.ConeGeometry(0.014, 0.32, 3); bladeG.translate(0, 0.16, 0); // fine painted tufts, not spikes
+    upNormals(bladeG); // lit and inked like the ground: no black outline on every blade
     const stems = new THREE.InstancedMesh(stemG, std('#5a8a30', 0.9), n);
-    const blades = new THREE.InstancedMesh(bladeG, std('#6a9a38', 0.9), n * 2);
+    const blades = new THREE.InstancedMesh(bladeG, std('#5aa830', 0.9), n * 2);
     const cols = ['#f4e04a', '#ffffff', '#e84a3a', '#c86ae0', '#ffb030'];
     const heads = cols.map((c) => new THREE.InstancedMesh(headG, new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, emissive: c, emissiveIntensity: 0.15 }), n));
     const counts = cols.map(() => 0);
@@ -743,16 +834,17 @@ export function buildWorld(scene: THREE.Scene): World {
     for (let i = 0; i < n; i++) {
       const x = cx + (r() - 0.5) * w, z = cz + (r() - 0.5) * d, s = 0.5 + r() * 0.6;
       q.setFromEuler(new THREE.Euler((r() - 0.5) * 0.3, r() * 6, (r() - 0.5) * 0.3));
-      m.compose(V(x, 0, z), q, V(s, s, s)); stems.setMatrixAt(i, m);
+      m.compose(V(x, -1, z), q, V(s, s, s)); stems.setMatrixAt(i, m); // stems hidden below ground
       const k = Math.floor(r() * cols.length);
-      m.compose(V(x, 0.5 * s, z), q, V(s, s, s)); heads[k].setMatrixAt(counts[k]++, m);
+      m.compose(V(x, 0.12 + 0.12 * s, z), q, V(s, s, s)); if (i % 3 === 0) heads[k].setMatrixAt(counts[k]++, m);
       for (let j = 0; j < 2; j++) {
         q.setFromEuler(new THREE.Euler((r() - 0.5) * 0.5, r() * 6, (r() - 0.5) * 0.5));
         m.compose(V(x + (r() - 0.5) * 0.4, 0, z + (r() - 0.5) * 0.4), q, V(1, 0.4 + r() * 0.5, 1)); blades.setMatrixAt(i * 2 + j, m);
       }
     }
-    heads.forEach((h, k) => { h.count = counts[k]; parent.add(h); });
+    heads.forEach((h, k) => { h.count = counts[k]; h.userData.noInk = true; parent.add(h); });
     stems.receiveShadow = blades.receiveShadow = true;
+    blades.userData.noInk = stems.userData.noInk = true;
     parent.add(stems, blades);
   };
   // the airfield: mechanics' things round his plane, flowers along the edges, sandbags by the hangars
@@ -763,7 +855,7 @@ export function buildWorld(scene: THREE.Scene): World {
   crate(root, -9.5, 3.5, 0.7, 0.2); crate(root, 1.5, 9.8, 0.6, -0.4);
   const sandM = paint('burlap', { base: '#b8a078', seed: 121 });
   for (let i = 0; i < 22; i++) { const sb = mesh(new THREE.CapsuleGeometry(0.22, 0.4, 4, 8), sandM, root, -26 + (i % 11) * 0.62, 0.22 + Math.floor(i / 11) * 0.36, -11); sb.rotation.z = Math.PI / 2; sb.scale.set(1, 1, 0.7); }
-  meadow(root, 0, 8, 26, 10, 900, 122);
+  meadow(root, 0, 8, 26, 10, 2400, 122);
   meadow(root, -8, -6, 18, 6, 500, 123);
   // a bicycle-wheeled fuel cart and a mechanic's bench under the flag
   box(2.2, 0.08, 0.8, darkWood, root, -4.5, 0.85, -6); for (const sx of [-1, 1]) box(0.08, 0.85, 0.7, darkWood, root, -4.5 + sx, 0.42, -6);
@@ -777,8 +869,24 @@ export function buildWorld(scene: THREE.Scene): World {
   crate(test, -1.5, -0.8, 0.6, 0.4);
   meadow(test, 0, 0, 14, 12, 600, 125);
   // the crash field: wildflowers, hay bales, a broken wheel, his torn-off wheel
-  meadow(crash, 0, 2, 26, 18, 1200, 126);
+  meadow(crash, 0, 2, 26, 18, 3000, 126);
   const hayM = paint('burlap', { base: '#d8b860', seed: 127 });
+  {
+    const fh = new THREE.Group(); fh.position.set(-14, 0, 1); fh.rotation.y = Math.PI / 2 + 0.3; crash.add(fh);
+    const wallM = paint('plaster', { base: '#f0d090', seed: 128, grime: 0.12 });
+    box(8, 4.2, 6, wallM, fh, 0, 2.1, 0);
+    const rf = mesh(new THREE.ConeGeometry(6.2, 3.2, 4), paint('tiles', { base: '#a84a32', seed: 129 }), fh, 0, 5.8, 0); rf.rotation.y = Math.PI / 4; rf.scale.set(1, 1, 0.78);
+    const winM = new THREE.MeshStandardMaterial({ color: '#ffd890', emissive: '#ffb860', emissiveIntensity: 0.6 });
+    for (const wx of [-2.6, 0, 2.6]) { mesh(new THREE.PlaneGeometry(1.0, 1.2), winM, fh, wx, 2.4, 3.01, false); box(1.3, 0.12, 0.2, darkWood, fh, wx, 1.75, 3.05); for (const sx of [-0.62, 0.62]) box(0.5, 1.3, 0.06, std('#3a6a5a', 0.6), fh, wx + sx * 1.2, 2.4, 3.05); }
+    box(1.2, 2.2, 0.1, darkWood, fh, 3.4, 1.1, 3.02);
+    mesh(new THREE.CylinderGeometry(0.35, 0.35, 1.6, 8), paint('brick', { base: '#8a4a34', seed: 130 }), fh, -2.5, 7.0, -1);
+    const stoneM = paint('stone', { base: '#b0a898', seed: 131 });
+    for (let i = 0; i < 16; i++) box(1.0, 0.7, 0.6, stoneM, crash, -8.5, 0.35, -6 + i * 1.02).rotation.y = (R() - 0.5) * 0.1;
+    const cart = new THREE.Group(); cart.position.set(-10, 0, 6.5); cart.rotation.y = 0.7; crash.add(cart);
+    box(2.4, 0.15, 1.4, darkWood, cart, 0, 0.9, 0); box(2.4, 0.5, 0.08, darkWood, cart, 0, 1.2, 0.68); box(2.4, 0.5, 0.08, darkWood, cart, 0, 1.2, -0.68);
+    for (const sz of [-0.8, 0.8]) { const wh = mesh(new THREE.TorusGeometry(0.55, 0.06, 6, 20), darkWood, cart, 0, 0.55, sz); for (let k = 0; k < 6; k++) box(0.04, 1.05, 0.04, darkWood, cart, 0, 0.55, sz).rotation.x = (k * Math.PI) / 6; void wh; }
+    for (let i = 0; i < 9; i++) mesh(new THREE.IcosahedronGeometry(0.6 + R() * 0.5, 1), std('#4a7a34', 0.9), crash, -8 + R() * 1.5, 0.6, -10 + i * 2.4);
+  }
   for (const [hx, hz] of [[-7, -2], [-8.5, -1], [6, -6], [-6, 6]]) { const h = mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.1, 18), hayM, crash, hx, 0.7, hz); h.rotation.z = Math.PI / 2; h.rotation.y = R(); }
   // the workshop: shelves of parts, spare propellers on the wall, a pegboard of tools, crates, a hoist chain
   for (const [sx, sz, ry] of [[-14.6, -4, Math.PI / 2], [-14.6, 4, Math.PI / 2], [14.6, -2, -Math.PI / 2]] as [number, number, number][]) {
