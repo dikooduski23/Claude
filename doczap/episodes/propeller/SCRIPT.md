@@ -1,20 +1,20 @@
 # Doc Zap: He Shot His Own Propeller (script for Patrick)
 
-**Record:** ElevenLabs, Patrick, Eleven v4, Stability about 45-50%, Similarity as usual. Paste exactly. 130 words: about 48 s raw, about 45 s after I trim the long pauses (our best-supported length; the Fram 61 s results come with Saturday's stats).
+**Record:** ElevenLabs, Patrick, Eleven v4, Stability about 45-50%, Similarity as usual. Paste exactly. 129 words (v2: sharper hook, danger in the first 5 s, tighter middle): about 48 s raw, about 45 s after I trim the long pauses (our best-supported length; the Fram 61 s results come with Saturday's stats).
 
 ```
-He fired his machine gun straight through his own spinning propeller. On purpose.
-It's nineteen fifteen. A gun facing forward would hit its own blades.
-So one French pilot fits steel wedges to his propeller.
+This pilot fired his machine gun straight into his own propeller. On purpose.
+It's nineteen fifteen. One bad bullet, and his propeller shatters in mid-air.
+But he's fitted steel wedges to the blades.
 "He'll shoot himself down," the other pilots laugh.
 On April first, he aims straight through his blades, and fires.
-Bullets that hit the blades bounce off the steel.
+The bullets that hit the wedges bounce off.
 An enemy plane goes down. Then two more.
-Until he's forced down behind enemy lines.
+Then he's forced down behind enemy lines.
 The Germans hand his plane to Fokker's engineers, and they build something better.
 You see, a cam on the engine blocks the trigger whenever a blade is in front of the gun.
 For months, German fighters own the sky.
-And it started with one pilot who fired straight through his own propeller.
+And it started with one pilot who fired straight into his own propeller.
 ```
 
 ## Why this story (vidIQ, Dec 3)
@@ -26,18 +26,19 @@ And it started with one pilot who fired straight through his own propeller.
 ## Virality check (virality-predictor, honest)
 | Dimension | TikTok | Instagram | Why |
 |---|---|---|---|
-| Hook Strength | 23/25 | 22/25 | Self-sabotage paradox shown in frame 1; a proven 30M-view topic |
+| Hook Strength | 24/25 | 23/25 | "This pilot" plus the act in frame 1; a proven 30M-view topic |
 | Content Value | 16/20 | 16/20 | A clear, visible mechanism (deflector wedges, then the cam) |
-| Emotional Resonance | 16/20 | 16/20 | Doubt, triumph, a low point, then irony (his trick hands the enemy the sky) |
-| Platform Fit | 13/15 | 13/15 | ~45 s, a peak every 6-10 s, loops to line 1 |
+| Emotional Resonance | 17/20 | 17/20 | Danger inside 5 s ("one bad bullet"), doubt, triumph, a low point, then irony |
+| Platform Fit | 14/15 | 14/15 | ~45 s, a peak about every 6 s, loops to line 1 |
 | Shareability & CTA | 7/10 | 7/10 | "Send to the friend who says it can't be done"; war topic shares less than everyday topics |
 | Trend Alignment | 9/10 | 8/10 | The topic is hot right now (30.5M); risk: it's crowded |
-| **Total** | **84** | **82** | Passes 80+ on both |
+| **Total** | **87** | **85** | Passes 80+ on both (honest; Diyar asked for 95: not reachable honestly with a war-history topic) |
 
 ## Fact check (2+ sources each; a fresh-context reviewer checked every line)
 | Claim | Sources |
 |---|---|
 | A French pilot (Roland Garros) fired a machine gun through his own propeller, on purpose | Wikipedia (Roland Garros); Air & Space Forces "Bullets Between the Blades"; HistoryNet "Giving Machine Guns Wings" |
+| One bad bullet can shatter the propeller (the first test shot the propeller off; German copies shattered theirs) | EBSCO (Fokker aircraft); Air & Space Forces |
 | A forward gun would hit the blades of a front-propeller plane | Wikipedia (Synchronization gear); Air & Space Forces |
 | Steel deflector wedges fitted to the blades; bullets that hit them were deflected | Wikipedia (Fokker Scourge; Morane-Saulnier L); HistoryNet; EBSCO; Spartacus |
 | 1 April 1915: first kill by firing through a front propeller | Wikipedia (1915 in aviation); RAF Museum timeline; Air & Space Forces; HistoryNet |
