@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { clamp01, rng } from './util';
 
 export type Face = 'neutral' | 'smug' | 'determined' | 'angry' | 'laugh' | 'shock' | 'worried' | 'blow' | 'smirk' | 'sleepy';
-export type Hat = 'flatcap' | 'tophat' | 'cap' | 'beanie' | 'turban' | 'bonnet' | 'none';
+export type Hat = 'flatcap' | 'tophat' | 'cap' | 'beanie' | 'turban' | 'bonnet' | 'aviator' | 'pickelhaube' | 'none';
 export type Arms = 'down' | 'hips' | 'point' | 'up' | 'lantern' | 'cross' | 'hammer' | 'blow' | 'belly' | 'flail' | 'coin' | 'shrug' | 'grope' | 'fan' | 'cough' | 'raise' | 'hang' | 'match' | 'knock';
 
 export interface CastSpec {
@@ -41,6 +41,8 @@ export interface CastSpec {
 
 export interface Pose {
   face: Face;
+  /** Doc Zap (Dec 2026): wind on the scarf tail, a clock in seconds (it flaps behind the shoulder); undefined = no tail */
+  wind?: number;
   turn?: number; // -1..1: features shift left/right (a three-quarter head)
   look?: number; // pupils
   bob?: number; // px
@@ -149,7 +151,8 @@ export class Actor {
     bc.width = bc.height = 128;
     const b = bc.getContext('2d')!;
     const gr = b.createRadialGradient(64, 64, 0, 64, 64, 64);
-    gr.addColorStop(0, 'rgba(10,8,14,0.5)');
+    gr.addColorStop(0, 'rgba(10,8,14,0.62)');
+    gr.addColorStop(0.45, 'rgba(10,8,14,0.32)');
     gr.addColorStop(1, 'rgba(10,8,14,0)');
     b.fillStyle = gr;
     b.fillRect(0, 0, 128, 128);
@@ -255,7 +258,9 @@ export class Actor {
     c.stroke();
   }
 
+  private cur?: Pose;
   draw(p: Pose) {
+    this.cur = p;
     const key = JSON.stringify(p);
     if (key === this.last) return;
     this.last = key;
@@ -510,6 +515,19 @@ export class Actor {
         c.quadraticCurveTo(0, T_TOP + 56, -46, T_TOP + 22);
         c.closePath();
       };
+      if (this.cur?.wind !== undefined) {
+        // the long tail of a flying scarf, streaming back from the neck and rippling in the wind
+        const w = this.cur.wind;
+        const tail = () => {
+          c.beginPath();
+          c.moveTo(40, T_TOP + 4);
+          for (let i = 1; i <= 6; i++) c.lineTo(40 + i * 30, T_TOP + 4 + Math.sin(w * 14 - i * 0.9) * 14 * (i / 6) - i * 4);
+          for (let i = 6; i >= 1; i--) c.lineTo(40 + i * 30, T_TOP + 30 + Math.sin(w * 14 - i * 0.9) * 14 * (i / 6) - i * 2);
+          c.lineTo(40, T_TOP + 34);
+          c.closePath();
+        };
+        this.fillCloth(s.scarf, tail, 40, T_TOP - 40, 230, T_TOP + 60);
+      }
       this.fillCloth(s.scarf, sc, -60, T_TOP - 6, 60, T_TOP + 56);
       if (s.scarfDots) {
         c.save();
@@ -533,6 +551,19 @@ export class Actor {
       drawArm(1);
     }
 
+    // Doc Zap (Dec 3 2026): the head's soft shadow on the collar and chest, drawn only on what's already painted (the
+    // body, the arms), so the big head sits on the body instead of floating in front of it
+    {
+      c.save();
+      c.globalCompositeOperation = 'source-atop';
+      const ns = c.createRadialGradient((p.turn ?? 0) * 20 + 10, HEAD_Y + HEAD_R * 0.98, 10, 10, HEAD_Y + HEAD_R * 0.98, HEAD_R * 0.95);
+      ns.addColorStop(0, 'rgba(30,22,34,0.42)');
+      ns.addColorStop(0.55, 'rgba(30,22,34,0.18)');
+      ns.addColorStop(1, 'rgba(30,22,34,0)');
+      c.fillStyle = ns;
+      c.fillRect(-HEAD_R * 1.2, HEAD_Y + HEAD_R * 0.3, HEAD_R * 2.4, HEAD_R * 1.6);
+      c.restore();
+    }
     // head
     c.save();
     c.translate(0, HEAD_Y);
@@ -549,12 +580,20 @@ export class Actor {
     c.save();
     headPath();
     c.clip();
-    const sg = c.createRadialGradient(turn * 60 - 20, -40, HEAD_R * 0.4, turn * 30, 0, HEAD_R * 1.15);
+    // Doc Zap (Dec 3 2026, from the reference's heads): light from the upper front on the turned side, a soft core shadow
+    // on the far lower side (so the head reads as a ball), and a faint warm bounce along the bottom edge, from the ground
+    const sg = c.createRadialGradient(turn * 70 - 45, -70, HEAD_R * 0.25, turn * 40 - 20, -30, HEAD_R * 1.32);
     sg.addColorStop(0, 'rgba(0,0,0,0)');
-    sg.addColorStop(0.75, 'rgba(60,55,80,0.05)');
-    sg.addColorStop(1, 'rgba(60,55,80,0.22)');
+    sg.addColorStop(0.5, 'rgba(70,60,90,0.04)');
+    sg.addColorStop(0.78, 'rgba(70,60,90,0.2)');
+    sg.addColorStop(1, 'rgba(60,50,80,0.4)');
     c.fillStyle = sg;
     c.fillRect(-HEAD_R, -HEAD_R, HEAD_R * 2, HEAD_R * 2);
+    const bounce = c.createLinearGradient(0, HEAD_R * 0.62, 0, HEAD_R);
+    bounce.addColorStop(0, 'rgba(255,196,140,0)');
+    bounce.addColorStop(1, 'rgba(255,186,130,0.16)');
+    c.fillStyle = bounce;
+    c.fillRect(-HEAD_R, HEAD_R * 0.62, HEAD_R * 2, HEAD_R * 0.4);
     // hair: a tuft at the back side, under the hat
     c.fillStyle = s.hair;
     const hs = turn >= 0 ? -1 : 1;
@@ -722,6 +761,17 @@ export class Actor {
         if (p.blink) c.ellipse(x, ey + 4, rx + 3, 3.5, 0, 0, Math.PI * 2);
         else c.ellipse(x, ey, rx, ry, 0, 0, Math.PI * 2);
         c.fill();
+        if (!p.blink && soot <= 0.5 && ry > 6) {
+          // Doc Zap (Dec 2026): a catchlight in each eye, so faces look alive in close-ups (the reference's eyes shine)
+          c.fillStyle = '#ffffff';
+          c.beginPath();
+          c.arc(x + rx * 0.32, ey - ry * 0.38, Math.max(2.5, rx * 0.36), 0, Math.PI * 2);
+          c.fill();
+          c.beginPath();
+          c.arc(x - rx * 0.3, ey + ry * 0.3, Math.max(1.2, rx * 0.15), 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = INK;
+        }
         if (lid > 0 && !p.blink) {
           // a heavy lid: covers the top of the eye with a straight line
           c.fillStyle = soot > 0.5 ? '#2c2628' : SKIN;
@@ -986,6 +1036,120 @@ export class Actor {
         c.beginPath();
         c.moveTo(-HEAD_R + 30, -60);
         c.bezierCurveTo(-60, -150, 60, -150, HEAD_R - 20, -80);
+        c.stroke();
+        break;
+      }
+      case 'aviator': {
+        // a 1910s leather flying helmet: a snug cap over the crown, ear flaps down to the jaw, a strap, goggles up on the brow
+        const cap = () => {
+          c.beginPath();
+          c.moveTo(-HEAD_R - 6, 30);
+          c.bezierCurveTo(-HEAD_R - 14, -150, HEAD_R + 14, -150, HEAD_R + 6, 30);
+          c.lineTo(HEAD_R - 6, 120);
+          c.quadraticCurveTo(HEAD_R - 30, 140, HEAD_R - 46, 104);
+          c.lineTo(HEAD_R - 40, -40);
+          c.quadraticCurveTo(0, -70, -HEAD_R + 40, -40);
+          c.lineTo(-HEAD_R + 46, 104);
+          c.quadraticCurveTo(-HEAD_R + 30, 140, -HEAD_R + 6, 120);
+          c.closePath();
+        };
+        tone(s.hatColor, -HEAD_R - 14, -150, HEAD_R + 14, 140, cap, 0.35);
+        c.strokeStyle = 'rgba(20,16,22,0.35)';
+        c.lineWidth = 5;
+        for (const sx of [-1, 1]) {
+          c.beginPath();
+          c.moveTo(sx * 30, -112);
+          c.quadraticCurveTo(sx * 70, -60, sx * 112, 20);
+          c.stroke();
+        }
+        // goggles: a strap across the brow and two round lenses in brass rims
+        c.fillStyle = '#3a2a20';
+        c.fillRect(-HEAD_R + 4, -78, (HEAD_R - 4) * 2, 22);
+        for (const sx of [-1, 1]) {
+          c.fillStyle = '#c8a050';
+          c.strokeStyle = INK;
+          c.lineWidth = 6;
+          c.beginPath();
+          c.arc(sx * 48 + turn * 30, -70, 34, 0, Math.PI * 2);
+          c.fill();
+          c.stroke();
+          const g = c.createRadialGradient(sx * 48 + turn * 30 - 10, -80, 3, sx * 48 + turn * 30, -70, 26);
+          g.addColorStop(0, '#e8f6ff');
+          g.addColorStop(1, '#5a8aa8');
+          c.fillStyle = g;
+          c.beginPath();
+          c.arc(sx * 48 + turn * 30, -70, 24, 0, Math.PI * 2);
+          c.fill();
+        }
+        break;
+      }
+      case 'pickelhaube': {
+        // a German spiked helmet: a black leather dome, a brass front plate, a brass spike on top, a visor
+        const dome = () => {
+          c.beginPath();
+          c.moveTo(-HEAD_R - 4, -40);
+          c.bezierCurveTo(-HEAD_R, -200, HEAD_R, -200, HEAD_R + 4, -40);
+          c.closePath();
+        };
+        tone(s.hatColor, -HEAD_R - 4, -200, HEAD_R + 4, -40, dome, 0.4);
+        const visor = () => {
+          c.beginPath();
+          c.moveTo(-HEAD_R - 10, -46);
+          c.quadraticCurveTo(0, -18, HEAD_R + 10, -46);
+          c.quadraticCurveTo(0, -36, -HEAD_R - 10, -46);
+          c.closePath();
+        };
+        tone(s.hatColor, -HEAD_R - 10, -60, HEAD_R + 10, -18, visor, 0.3);
+        c.fillStyle = '#d4a640';
+        c.strokeStyle = INK;
+        c.lineWidth = 5;
+        // Doc Zap (Dec 3 2026): the front plate as a spread-winged eagle shield (a plain triangle read as a warning sign)
+        {
+          const px = turn * 30;
+          c.beginPath();
+          c.moveTo(px, -136);
+          c.quadraticCurveTo(px + 20, -128, px + 18, -110); // the head and the right shoulder
+          c.quadraticCurveTo(px + 52, -124, px + 58, -96); // the right wing's top
+          c.quadraticCurveTo(px + 44, -92, px + 46, -80);
+          c.quadraticCurveTo(px + 30, -82, px + 24, -72);
+          c.quadraticCurveTo(px + 20, -58, px, -50); // the tail
+          c.quadraticCurveTo(px - 20, -58, px - 24, -72);
+          c.quadraticCurveTo(px - 30, -82, px - 46, -80);
+          c.quadraticCurveTo(px - 44, -92, px - 58, -96);
+          c.quadraticCurveTo(px - 52, -124, px - 18, -110);
+          c.quadraticCurveTo(px - 20, -128, px, -136);
+          c.closePath();
+          const pg = c.createLinearGradient(px - 40, -136, px + 40, -50);
+          pg.addColorStop(0, '#f2cc6a');
+          pg.addColorStop(0.55, '#d4a640');
+          pg.addColorStop(1, '#9a7428');
+          c.fillStyle = pg;
+          c.fill();
+          c.stroke();
+          c.fillStyle = '#fff2c0';
+          c.beginPath();
+          c.ellipse(px - 8, -112, 5, 9, -0.4, 0, Math.PI * 2);
+          c.fill();
+          // the brass chin-scale band along the visor's edge
+          c.fillStyle = '#d4a640';
+          for (let i = -4; i <= 4; i++) {
+            c.beginPath();
+            c.arc(i * 32, -40 + Math.abs(i) * -1.5, 6, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+          }
+          c.fillStyle = '#d4a640';
+        }
+        c.beginPath();
+        c.moveTo(-12, -172);
+        c.lineTo(0, -236);
+        c.lineTo(12, -172);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        c.beginPath();
+        c.ellipse(0, -172, 22, 8, 0, 0, Math.PI * 2);
+        c.fill();
         c.stroke();
         break;
       }

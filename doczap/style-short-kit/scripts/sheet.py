@@ -21,7 +21,7 @@ if cols * w > 20000:
 def label(f):
     st = f.stem
     if st[:1] == 'f' and st[1:].isdigit():
-        return f'{st}  {int(st[1:]) / 30:.2f}s'
+        return f'{st}  {int(st[1:]) / float(__import__('os').environ.get('FPS', 30)):.2f}s'
     return st
 
 

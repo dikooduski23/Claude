@@ -165,3 +165,30 @@ A creator built a Rick's Clips clone with Claude after studying 23 of his Shorts
 - **Diyar's feedback after delivery (Dec 2):** the AI sound effects were badly timed and didn't sound good: the final has **no sound effects**, and the music sits **15 LU under the voice** (was 20; he wanted it a little louder). Until the effects are clearly good (real recorded sounds, timed to the action on screen, not just to words), ship with voice plus music only.
 - **Diyar's frame QC (Dec 2, v2 → v3):** (1) 4.5-5.4 s: the axe never touched the rope, and there was a hard cut to the wide. Fixed: the cutter stands beside the taut rope, winds up, lays the blade on the rope on "rope", and holds it high on "up". A crane flight into the wide follows, with nobody popping in or out during the move. (2) 34.75-37 s: the box pawl penetrated the rail's iron strip and z-fought (flickering stripes). Fixed with a real dog-shaped pawl, finer teeth (0.12 m pitch = the few-inch drop) and exact clearances (5 mm above a flat top, never touching the strip). The lock is animated (out on "jamming", a one-tooth drop on "teeth"), framed front-on. (3) 37-39 s: the lift looked like a placeholder. Rebuilt with doors, a button panel, steel panels, a lobby and a display rolling 1854→2026, the passenger in full view with his feet on the floor, and a whip-pan in.
 - **Rules from it:** check every join's camera path for passing through geometry (one flew through the rail beam). Keep the same cast placed in both halves of a join. Labels end before a whip. Never let two solids share a face plane (z-fighting). Re-render everything when a shared asset changes, so shots stay consistent.
+
+## Propeller / "He Shot His Own Propeller on Purpose" (Dec 3 2026)
+- **Story:** the Garros deflector-wedge story, picked from a 30M-view vidIQ outlier topic. Honest virality 87/85 (Diyar asked for 95; we didn't inflate it). The fresh-context review changed six lines (no pistols, "other pilots" laugh, Fokker's engineers "build something better", "it started with", "own the sky").
+- **Voice:** 127 words, 48.1 s after trimming (158 wpm). Patrick still reads ~155-160 wpm; budget ~120 words for 45 s.
+- **Characters (engine, all episodes):** the head is lit from the upper front with a soft core shadow low on the far side and a faint warm ground bounce, so it reads as a ball, not a disc. The head casts a soft shadow on the collar and chest (drawn source-atop, only on painted pixels). Eyes get a catchlight, and the contact shadow is stronger. New hats: an aviator helmet with goggles and a pickelhaube with an eagle plate and chin-scale studs. A plain triangle plate read as a warning sign. New pose option: a wind-blown scarf tail.
+- **1 vs 1 against Rick's (5 refs, same metrics, top 62 % of the frame).** First draft vs Rick's: brightness 0.68 vs 0.39, saturation 0.33 vs 0.50, edge detail 2.6 % vs 5.5-8.8 %. The skies were milky (blacks 0.4-0.5).
+  - **Fixes:** a deep blue sky and less haze, exposure 0.86-0.95, saturation x1.5, contrast 1.12, and ink 0.8. Doped-linen fabric with rib tapes, stitching and oil streaks. Dense dressing: crates with stencils, tool chests, ladders, sandbags, an instanced meadow of flowers and blades, workshop shelves, spare propellers, a pegboard and a poster.
+  - **Framing:** characters fill the frame the way Rick's do, not tiny in wide shots.
+  - **Result:** brightness 0.58, saturation 0.57, edge 3.1 % (half-res stills). Detail is still the biggest gap. The sky shots are smooth by nature, so the next sky episode needs drawn cloud edges or more ground in frame.
+- **Bugs caught on stills and drafts (each a rule now):**
+  - A countryside plane at y = 0.5 sat over every set's ground and turned the airfield yellow over time. A far-away backdrop must sit below every set's own floor.
+  - A half-cylinder hangar was see-through from the open door. The open side of a single-sided mesh shows nothing: make it double-sided and close the end.
+  - The wedge sat on the back of the blade, but the camera looked from the front. Check which side the hero detail faces.
+  - The cockpit opening was a dark slab that read as a table: use a rim.
+  - Transparent smoke spheres read as blue bubbles: use solid cartoon puffs, small and trailing.
+  - Crosses as kill marks read as German insignia: use stars.
+  - A camera that tracks a falling plane exactly makes it look still: let the camera lag.
+  - Soldiers walked in out of frame: check that every character ends up inside the portrait frame (about ±13° horizontally at 46° vertical fov).
+- **Process:** a 0.35-scale quality-0 motion draft (about 1.5 s/frame, about 75 min) before the full render caught five problems the stills missed.
+- **Music:** an original instrumental from vidIQ generate_music (25 credits, 58 s). Local MusicGen needs 2.4 GB that the disk doesn't have.
+- **Shipped (Dec 3, for the 18:00 slot):** 1080x1920, 60 fps, 48.4 s, -14.1 LUFS, peak -1.4 dBFS. The full render took about 3.8 h (10 chunks). Four shot ranges were patched afterwards, because watching each finished chunk showed weak shots:
+  - the enemy smoke trail was off-frame;
+  - the crash smoke was a stack of balls;
+  - the workshop acting was static;
+  - the cam cutaway was small and flat (now a three-quarter view).
+  The patches were spliced on cuts. Measured on the finished MP4 against Rick's oil reference: saturation 0.57 vs 0.58 (closed), contrast 0.24 vs 0.26, brightness 0.57 vs 0.38 (this episode is mostly sky), edge detail 3.2 % vs 5.5 %.
+- **Next episode:** detail is the biggest gap left. Pick sets with more surfaces than open sky, or add drawn cloud edges and ground in frame. Keep the motion draft, and QC each chunk as it finishes.
