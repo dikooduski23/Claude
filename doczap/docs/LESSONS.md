@@ -192,3 +192,25 @@ A creator built a Rick's Clips clone with Claude after studying 23 of his Shorts
   - the cam cutaway was small and flat (now a three-quarter view).
   The patches were spliced on cuts. Measured on the finished MP4 against Rick's oil reference: saturation 0.57 vs 0.58 (closed), contrast 0.24 vs 0.26, brightness 0.57 vs 0.38 (this episode is mostly sky), edge detail 3.2 % vs 5.5 %.
 - **Next episode:** detail is the biggest gap left. Pick sets with more surfaces than open sky, or add drawn cloud edges and ground in frame. Keep the motion draft, and QC each chunk as it finishes.
+
+## Wooden Horse / "Why Prisoners Did Gymnastics in Front of the Guards" (Dec 4 2026)
+- **Story:** picked from a vidIQ outlier (the same topic got 3.9M views). Honest score 83/83. A fresh-context fact review caught two problems: "right next to the fence" was wrong (the horse stood about 25 m inside it) and "one grain" was hyperbole.
+- **Voice:** 125 words came out at 43.9 s after tightening (171 wpm). Patrick ran faster on this take than on the Propeller (158 wpm).
+- **words.py bug:** transcribing a 48 kHz WAV returned only the first 8 words, and tighten then cut the voice file to 2.4 s. Always transcribe from the original MP3, then rebuild voice.wav (44.1 kHz) before running tighten.
+- **Render time:** this camp cost 8–13 s a frame at 1080×1920 on 2 CPU cores, against the Propeller's ~6.5.
+  - **What I tested:** merging 2,000 static meshes, removing the forest's shadows, cheaper forest material, AO off, scale 0.8 and fewer actors per shot. Each changed little.
+  - **What did help:** depth of field with a far background was the one clear cost; a tower close-up dropped from about 22 s to about 12 s a frame when its aperture went from 1.6 to 0.5.
+  - **Delivery:** with the slot at 11 AM, the film was rendered at 30 fps and motion-interpolated to a 60 fps file.
+  - **Next time:** time 10 frames of the heaviest shot *before* committing to the full render, and keep apertures at 0.8 or below on shots with far backgrounds.
+- **Cloud restarts:** the environment restarted about every 30–60 minutes during the night.
+  - Each restart cost a whole chunk, until I switched to `scripts/chunks_from.sh`: 50–56-frame parts, each checked for its frame count (a part cut off mid-render is deleted and rendered again).
+  - `scripts/resume_horse.sh` restarts the render if a restart killed it; I ran it on every poll.
+- **A white veil:** in the motion draft, a white haze covered the frame whenever the camera flew above about 10 m over the camp. I never found the cause, so I kept every camera below about 7 m. Draft any high crane before trusting it.
+- **Scale:** a three-foot vaulting horse is only 0.95 m tall next to our 1.5 m characters. The first version at 1.25 m looked like a wardrobe.
+- **Cutaways:** a character "inside" a cut-open block of ground has to stand just in front of the cut face, over the dark painted void. Placed inside the block, it is hidden.
+- **1 vs 1 against the 6 new Rick's references (stills):** brightness 0.47 vs 0.40–0.47, black floor 0.11, contrast 0.19 and vignette 0.75 all match. Saturation (0.47 vs 0.56) and detail (5.1 % vs 6.4 %) still trail, because the camp's large sandy ground is less colourful than his green and colourful sets.
+- **Delivered (Dec 4, 08:50):** 1080×1920, 44.1 s, -14.0 LUFS. Rendered at 30 fps and frame-doubled into a 60 fps file.
+  - **Motion interpolation (minterpolate, mci) was rejected:** it smeared the fast camera moves and blended the caption changes. Don't use it on these films.
+  - **Bug to fix in cast.ts before the next episode:** a leaning actor's head is cut off flat at the edge of its card (the canvas bounds clip it). It shows on the vaulters mid-jump and on the cover.
+  - **chunks_from.sh bug:** ffprobe's csv output ends with a comma ("56,"), so the frame-count check failed and a finished part was deleted. The script now strips the comma.
+- **Order of work for the next episode:** time 10 frames of the heaviest shot first. If the projected full render plus 2 h of margin misses the slot, cut cost (aperture, set size) before rendering. Don't fall back to 30 fps at the last minute.
