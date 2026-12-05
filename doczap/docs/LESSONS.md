@@ -214,3 +214,21 @@ A creator built a Rick's Clips clone with Claude after studying 23 of his Shorts
   - **Bug to fix in cast.ts before the next episode:** a leaning actor's head is cut off flat at the edge of its card (the canvas bounds clip it). It shows on the vaulters mid-jump and on the cover.
   - **chunks_from.sh bug:** ffprobe's csv output ends with a comma ("56,"), so the frame-count check failed and a finished part was deleted. The script now strips the comma.
 - **Order of work for the next episode:** time 10 frames of the heaviest shot first. If the projected full render plus 2 h of margin misses the slot, cut cost (aperture, set size) before rendering. Don't fall back to 30 fps at the last minute.
+
+## 48-hour check: elevator vs Ottoman (Dec 5 2026, YouTube via vidIQ)
+**Numbers.** Only YouTube could be read. Instagram is a manual link in vidIQ (no insights) and TikTok isn't connected. Retention, skip rate, shares and saves weren't available for any platform.
+
+| Short | Age at check | Views | Likes | Like rate |
+|---|---|---|---|---|
+| He Ordered Them to Cut His Rope (elevator) | ~56 h | 1,321 | 38 | 2.9 % |
+| 1453: He Made His Warships Climb a Hill (Ottoman) | ~71 h | 1,143 | 7 | 0.6 % |
+| He Shot His Own Propeller on Purpose | ~40 h | 2,404 | 41 | 1.7 % |
+| The Ship Built to Get Trapped in Ice (Fram, 59 s test) | ~4 days | 3,044 | 33 | 1.1 % |
+| 1768: How Cook Made Sailors Eat Cabbage (best so far) | ~8 days | 4,485 | 45 | 1.0 % |
+
+**Reading it:**
+- The elevator's like rate is about 5x the Ottoman's. The quality upgrades (Rick's 1 vs 1, fixed QC issues) land with the viewers who watch.
+- Reach is flat, though: every Short sits at 1–4.5K, so YouTube isn't pushing any of them past the first test audiences. That points at the first 1–2 seconds and the swipe-away rate, which we can't see without retention data.
+- The Fram's 59-second test (3,044 views) does no better than the 38–46 s episodes. Keep about 45 s.
+
+**The one change:** connect Instagram properly (vidIQ "connect" with insights permission) and TikTok in vidIQ, so the next check can read skip rate and watch percentage. Until then, every hook decision is a guess.
