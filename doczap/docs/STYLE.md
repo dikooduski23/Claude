@@ -253,3 +253,14 @@ Rules from it:
 - **Whips are already close** to his, a little fast and short: easeInOutSine (`easeWhip`) with the length from the aim's swing (`whipBlend`) brings the peak down (test: ~300 → ~200% width/s). Don't add more whips: we already use more than he does.
 - Measuring note: the feature tracker loses its grip inside a whip's blur and misreads frame-doubled 60 fps, so whips are measured with phase correlation (camqc does this).
 - **Gate:** `python3 scripts/camqc.py <render>.mp4` must pass before delivery (targets in the script).
+
+## Rick's round 4: "The Strangest Tree of World War I" (Dec 6 2026, sent by Diyar)
+66.7 s, 30 fps. Measured: brightness 0.49, saturation 0.39, contrast 0.26, edge detail 9.9% (dense: more than any earlier reference; Wooden Horse 5.1%). Camera QC passes ours (front-loaded 56%, zoom 7.9%/s, whips 360%/s × 117 ms, 2.7/10 s); pan 13%/s.
+Lessons:
+- **The whole premise in the first 3 s:** frame 1 is the strange act in close-up (a soldier chopping a tree), and by 1.5 s the absurd follow-up is already on screen (an airship lowering a fake tree into the stump). Show the payoff object before you explain anything.
+- **The secret stays hidden on screen until "You see":** the fake tree looks exactly like the real one in every shot, so the viewer is fooled along with the enemy. The cutaway at the reveal (bark peeling open → steel tube → tunnel to the trench) is the payoff shot and gets 6-8 s.
+- **Escalating doubt in three steps, each its own set:** the enemy stares at it and notices nothing; their general plans in an underground bunker and is still beaten; a patrol finds no footprints; a sniper puts 20 rounds into the trunk and "nothing happens". Each step adds a new place and new props.
+- **Props everywhere, all doing something:** zeppelin, saws, lanterns, cannons, map table with pieces, mugs, periscope, ladders, sandbags. Every frame has 3+ depth layers.
+- **Night = deep blue moonlight with warm lantern pools;** day = orange mud vs deep blue sky. Strong warm/cool contrast in both.
+- **Special shots he uses:** a slow-motion bullet across the frame, a binocular POV (circular vignette), macro close-ups on the bark texture, the camera sinking through the ground into a lit cutaway of the tunnel.
+- **Expressions:** sweat drops, X eyes for "shot", steam puffs over an angry general. A villain-side figure (pickelhaube general) reacts at the end.
