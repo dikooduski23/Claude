@@ -232,3 +232,9 @@ A creator built a Rick's Clips clone with Claude after studying 23 of his Shorts
 - The Fram's 59-second test (3,044 views) does no better than the 38–46 s episodes. Keep about 45 s.
 
 **The one change:** connect Instagram properly (vidIQ "connect" with insights permission) and TikTok in vidIQ, so the next check can read skip rate and watch percentage. Until then, every hook decision is a guess.
+
+## Reanimate pass on Rick's camera (Dec 6 2026)
+**What:** installed the reanimate skill (github.com/niazmorshed2007/reanimate; it clones web animations by filming, fitting easings and comparing frame by frame). Used its easing fitter and comparison sheets on camera motion: a per-frame camera tracker on 5 Rick's videos vs our Wooden Horse and Propeller.
+**What went wrong (all invisible on stills):** our camera crept out of every cut (13–23% of the move done in the first quarter vs his 50%), travelled half as far (pan 10 vs 24% width/s), and our whips run a little fast and short (peak ~400% width/s for 133 ms vs his ~290% for ~180 ms). A first reading said 974% (4x his): that was the tracker losing its grip in the blur plus our frame-doubled 60 fps; phase correlation corrected it. Check a surprising number with a second method before acting on it.
+**What changed:** `engine/util.ts` gained `easeCam`, `easeCamSettle`, `easeWhip`, `whipBlend`. `join()` in the starter and horse films sets its length from the aim's swing and uses the whip curve; the starter's `move()` defaults to `easeCam`. New gate `scripts/camqc.py` (6 checks against Rick's ranges; whips by phase correlation).
+**Next time:** write every shot's camera with easeCam/easeCamSettle and ~2x the travel; run camqc.py on the first preview render, not only at the end.

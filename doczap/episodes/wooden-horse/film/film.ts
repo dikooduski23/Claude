@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { Core, DEFAULT_GRADE, Grade } from '../../engine/core';
 import { Actor, Arms, Pose } from '../../engine/cast';
 import { Sky } from '../../engine/sky';
-import { easeInCubic, easeInOutCubic, easeInOutSine, easeOutCubic, lerp, noise1, remap, smoothstep } from '../../engine/util';
+import { easeCam, easeCamSettle, easeInCubic, easeInOutCubic, easeInOutSine, easeOutCubic, easeWhip, lerp, noise1, remap, smoothstep, whipBlend } from '../../engine/util';
 import { Word } from '../../types';
 import { buildWorld, CANTEEN, CUT, EXIT, HORSE, TOWER1, TOWER2, World, MOON_SKY } from './world';
 import { DAY, EnvKind, Look, Mode, NIGHT, ROOM, skyLight, TRIM } from './looks';
@@ -56,10 +56,19 @@ export interface Shot {
 // stills: three rounds of a test film "passed" on stills a few frames apart and the detector still counted the cut.
 /** Two shots as one camera move into B, centred on `at` (seconds, from W). */
 function join(A: Shot, B: Shot, at: number, blend = 0.9, lift = 0, turn = false): Shot {
+  // reanimate pass (Dec 6 2026): the length comes from how far the aim swings, so the whip peaks near Rick's (~290% of
+  // the frame width a second; ours ~400%, a little fast); `blend` is now the minimum
+  {
+    const ca = A.cam(at), cb = B.cam(at);
+    const sweep = THREE.MathUtils.radToDeg(ca.tgt.clone().sub(ca.pos).angleTo(cb.tgt.clone().sub(cb.pos)));
+    const vf = THREE.MathUtils.degToRad(((ca.fov ?? 50) + (cb.fov ?? 50)) / 2);
+    const hf = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(vf / 2) * 9 / 16));
+    blend = Math.min(1.6, whipBlend(sweep, hf, blend));
+  }
   const cam = (t: number): Cam => {
     if (t <= at - blend / 2) return A.cam(t);
     if (t >= at + blend / 2) return B.cam(t);
-    const k = easeInOutCubic(remap(t, at - blend / 2, at + blend / 2));
+    const k = easeWhip(remap(t, at - blend / 2, at + blend / 2));
     const ca = A.cam(t);
     const cb = B.cam(t);
     const pos = ca.pos.clone().lerp(cb.pos, k);
@@ -82,7 +91,7 @@ function join(A: Shot, B: Shot, at: number, blend = 0.9, lift = 0, turn = false)
     return { pos, tgt, fov: lerp(ca.fov ?? 50, cb.fov ?? 50, k), roll: lerp(ca.roll ?? 0, cb.roll ?? 0, k) };
   };
   const mix = (t: number): { A: Shot; B: Shot; k: number } | null => {
-    if (Math.abs(t - at) < blend / 2) return { A, B, k: easeInOutCubic(remap(t, at - blend / 2, at + blend / 2)) };
+    if (Math.abs(t - at) < blend / 2) return { A, B, k: easeWhip(remap(t, at - blend / 2, at + blend / 2)) };
     const x = t < at ? A : B;
     return x.mix ? x.mix(t) : null;
   };
@@ -297,7 +306,7 @@ function shots(): Shot[] {
       // "Every day": the guard in his tower, bored, watching them
       id: 'every day: the guard watches',
       a: W.every, b: W.year, look: TOWER_LOOK, aperture: 0.6,
-      cam: (t) => ({ pos: move(t, W.every, W.year, TOWER1.clone().add(V(0.6, 6.4, -4.2)), TOWER1.clone().add(V(0.4, 6.3, -3.4))), tgt: HEAD(T1CAB), fov: 40 }), // from the yard side, over the cabin wall
+      cam: (t) => ({ pos: move(t, W.every, W.year, TOWER1.clone().add(V(0.7, 6.5, -4.6)), TOWER1.clone().add(V(0.4, 6.75, -3.1)), easeCamSettle), tgt: HEAD(T1CAB), fov: 40 }), // reanimate pass: 2x the travel, front-loaded // from the yard side, over the cabin wall
       act: (t, f) => {
         towerGuard(f, t);
       },
@@ -306,7 +315,7 @@ function shots(): Shot[] {
       // "It's 1943. The Germans think this camp is escape-proof.": the compound from above, huts, wire, towers, forest
       id: '1943: the escape-proof camp',
       a: W.year, b: W.buried, look: YARD, aperture: 0.3, hand: 0.25,
-      cam: (t) => ({ pos: move(t, W.year, W.buried, V(12, 9.5, -8), V(8, 6.5, -2), easeOutCubic), tgt: V(-2.0, 2.2, 12), fov: 52 }),
+      cam: (t) => ({ pos: move(t, W.year, W.buried, V(12.5, 9.5, -9), V(7.5, 6.5, -1.5), easeCam), tgt: V(-2.0, 2.2, 12), fov: 52 }),
       act: (t, f) => {
         vaulters(f, t, HORSE);
         watchers(f, t);

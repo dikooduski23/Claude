@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { Core, DEFAULT_GRADE, Grade } from '../../engine/core';
 import { Actor, Pose } from '../../engine/cast';
 import { Sky } from '../../engine/sky';
-import { easeInOutCubic, easeInOutSine, easeOutCubic, lerp, noise1, remap, smoothstep } from '../../engine/util';
+import { easeCam, easeCamSettle, easeInOutCubic, easeInOutSine, easeOutCubic, easeWhip, lerp, noise1, remap, smoothstep, whipBlend } from '../../engine/util';
 import { Word } from '../../types';
 import { buildWorld, LAMP, MARK, MOON_SKY, World } from './world';
 import { EnvKind, Look, LOOKS, Mode, skyLight, TRIM } from './looks';
@@ -56,10 +56,19 @@ export interface Shot {
 // stills: three rounds of a test film "passed" on stills a few frames apart and the detector still counted the cut.
 /** Two shots as one camera move into B, centred on `at` (seconds, from W). */
 function join(A: Shot, B: Shot, at: number, blend = 0.9, lift = 0, turn = false): Shot {
+  // reanimate pass (Dec 6 2026): length from the aim's swing so the whip peaks near Rick's (~290% of the frame width a
+  // second; ours measured ~400%); `blend` is the minimum. Check with scripts/camqc.py.
+  {
+    const ca = A.cam(at), cb = B.cam(at);
+    const sweep = THREE.MathUtils.radToDeg(ca.tgt.clone().sub(ca.pos).angleTo(cb.tgt.clone().sub(cb.pos)));
+    const vf = THREE.MathUtils.degToRad(((ca.fov ?? 50) + (cb.fov ?? 50)) / 2);
+    const hf = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(vf / 2) * 9 / 16));
+    blend = Math.min(1.6, whipBlend(sweep, hf, blend));
+  }
   const cam = (t: number): Cam => {
     if (t <= at - blend / 2) return A.cam(t);
     if (t >= at + blend / 2) return B.cam(t);
-    const k = easeInOutCubic(remap(t, at - blend / 2, at + blend / 2));
+    const k = easeWhip(remap(t, at - blend / 2, at + blend / 2));
     const ca = A.cam(t);
     const cb = B.cam(t);
     const pos = ca.pos.clone().lerp(cb.pos, k);
@@ -82,7 +91,7 @@ function join(A: Shot, B: Shot, at: number, blend = 0.9, lift = 0, turn = false)
     return { pos, tgt, fov: lerp(ca.fov ?? 50, cb.fov ?? 50, k), roll: lerp(ca.roll ?? 0, cb.roll ?? 0, k) };
   };
   const mix = (t: number): { A: Shot; B: Shot; k: number } | null => {
-    if (Math.abs(t - at) < blend / 2) return { A, B, k: easeInOutCubic(remap(t, at - blend / 2, at + blend / 2)) };
+    if (Math.abs(t - at) < blend / 2) return { A, B, k: easeWhip(remap(t, at - blend / 2, at + blend / 2)) };
     const x = t < at ? A : B;
     return x.mix ? x.mix(t) : null;
   };
@@ -103,7 +112,9 @@ function joinAt(L: Shot[], id: string, at: number, blend = 0.9, lift = 0, turn =
 // ---------------------------------------------------------------- camera helpers. mill also has bez (a curved move),
 // keyPath (one camera through many keyframes) and shake (impacts): copy them from films/mill/film.ts as you need them
 /** A straight move from p0 to p1 between times a and b. */
-function move(t: number, a: number, b: number, p0: THREE.Vector3, p1: THREE.Vector3, ease = easeInOutCubic) {
+// reanimate pass: a shot's move starts on the cut, so it leaves fast and glides in (easeCam; easeCamSettle to land
+// on a face with a small overshoot about every other shot). Rick's travel: 16-32% of the frame width a second.
+function move(t: number, a: number, b: number, p0: THREE.Vector3, p1: THREE.Vector3, ease: (x: number) => number = easeCam) {
   return p0.clone().lerp(p1, ease(remap(t, a, b)));
 }
 /** A slow gimbal drift: a little life in a camera that would otherwise sit still. */

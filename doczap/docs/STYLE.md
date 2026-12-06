@@ -232,3 +232,24 @@ Measured on 6 new Rick's Shorts (Diyar, Dec 3), top 62 % of the frame, 2 fps:
 - **Outlines:** the set ink is thicker (`inkWidth` 1.7, about 3.4 px at 1080 wide).
 - **Every background has things to read:** bunting, signs, parked vehicles, props, window panes with a view outside.
 - **Stills loop:** render 5 key frames at half size (~2.5 min), set each beside a matched Rick's frame (`out/loop/compare.py`), measure, and fix the biggest gap. 13 rounds took the honest score from 6.7 to about 8.5. The gap left to 9.5 is hand-built environment density (rock walls, shelves full of props) and acting with props.
+
+## Rick's camera, measured (Dec 6 2026, reanimate skill)
+Measured with the reanimate skill's easing fitter plus a per-frame camera tracker (`scripts/camqc.py` in the kit) on 5 Rick's videos vs Wooden Horse and Propeller. Stills can't show this, which is why the stills loop never caught it.
+
+| | Rick's (5 videos, median) | Wooden Horse | Propeller |
+|---|---|---|---|
+| Pan speed (% of frame width a second) | 24 (10–26) | 10 | 9 |
+| Zoom speed (% a second) | 8 (5–13) | 6 | 4 |
+| Share of each move done in its first quarter | 50% (39–67) | 13% | 23% |
+| Moves that overshoot and settle | about half | 1 in 16 | 5 in 14 |
+| Whip peak speed (% width a second, phase correlation) | ~290 (170–430) | 427 | 376 |
+| Whip length | ~180 ms (67–267) | 133 ms | 133 ms |
+| Whips per 10 s | 0.8–1.9 | 2.7 | 1.7 |
+
+Rules from it:
+- A shot's move **leaves the cut fast and glides in** (`easeCam` = ease-out cubic). Never ease-in-out on a move that starts on a cut: ours crept out of every cut.
+- About every other shot, **land on the subject with a small overshoot** (`easeCamSettle`, ~5%).
+- Travel **about 2x further** than we did: ~20% of the frame width a second, zoom ~8%/s.
+- **Whips are already close** to his, a little fast and short: easeInOutSine (`easeWhip`) with the length from the aim's swing (`whipBlend`) brings the peak down (test: ~300 → ~200% width/s). Don't add more whips: we already use more than he does.
+- Measuring note: the feature tracker loses its grip inside a whip's blur and misreads frame-doubled 60 fps, so whips are measured with phase correlation (camqc does this).
+- **Gate:** `python3 scripts/camqc.py <render>.mp4` must pass before delivery (targets in the script).

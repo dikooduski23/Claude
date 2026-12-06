@@ -37,6 +37,23 @@ export const easeFlight = (t: number) => {
   return k * k * (3 - 2 * k);
 };
 
+// ---- Rick's Clips camera, measured with the reanimate skill (Dec 6 2026, out/reanimate/, 5 references vs Wooden
+// Horse + Propeller): his moves are front-loaded, 39-67% of the travel done in the first quarter of the shot (ours
+// 13-23% with easeInOutCubic/Sine), about half settle with a 5-7% overshoot, and his pan speed is 16-32% of the frame
+// width a second (ours 9-11%) and zoom 7-13%/s (ours 4-6%). Use these for moves that START on a cut; keep joins smooth.
+/** A shot move that leaves the cut fast and glides in: 58% of the travel in the first quarter (Rick's median ~50%). */
+export const easeCam = (t: number) => easeOutCubic(t);
+/** The same with a small overshoot that settles (~5%): his "lands on the subject" move, about every other shot. */
+export const easeCamSettle = (t: number) => easeOutBack(t, 1.15);
+/** Whip and join curve: peak speed 1.57x the average (easeInOutCubic peaks at 3x). Our whips measured a little fast and
+ *  short (peak ~400% of the frame width a second, 133 ms) against his (median ~290%, ~180 ms). Pair with whipBlend(). */
+export const easeWhip = (t: number) => easeInOutSine(t);
+/** Seconds a whip/join needs so its peak speed stays near Rick's (median ~290% of the frame width a second).
+ *  sweepDeg: how far the aim turns (and/or the frame slides) during the move; hfovDeg: horizontal field of view.
+ *  Never shorter than `min` (0.7 s: shorter joins measure as hard cuts, see join()). */
+export const whipBlend = (sweepDeg: number, hfovDeg: number, min = 0.7, maxPct = 280) =>
+  Math.max(min, ((Math.abs(sweepDeg) / Math.max(1, hfovDeg)) * 100 * 1.57) / maxPct);
+
 /** Deterministic PRNG (mulberry32). Never Math.random() in anything that draws. */
 export function rng(seed: number) {
   let a = seed >>> 0;
