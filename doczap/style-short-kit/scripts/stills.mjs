@@ -28,7 +28,7 @@ try {
   const t0 = Date.now();
   for (const f of frames) {
     const output = path.join(outDir, `f${String(f).padStart(4, '0')}.png`);
-    await renderStill({ serveUrl, composition, frame: f, output, overwrite: true, inputProps, chromiumOptions, timeoutInMilliseconds: 120000 });
+    await renderStill({ serveUrl, composition, frame: f, output, overwrite: true, inputProps, chromiumOptions, timeoutInMilliseconds: 400000 });
     process.stdout.write(`${f} `);
   }
   console.log(`\ndone in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

@@ -177,7 +177,10 @@ export class Actor {
     this.mesh.position.set(x, y, z);
     this.blob.position.set(x, y + 0.02, z + 0.03);
     const c = camera.position;
-    this.mesh.rotation.set(0, Math.atan2(c.x - x, c.z - z), 0);
+    // Doc Zap (Dec 6 2026): the lean turns the whole card about the feet (it used to rotate the drawing inside the card,
+    // and a lean of 0.3 or more pushed the head off the card's edge, clipped flat: the Wooden Horse vaulters and cover)
+    this.flipped = flip;
+    this.mesh.rotation.set(0, Math.atan2(c.x - x, c.z - z), flip ? this.leanAmt : -this.leanAmt);
     this.mesh.scale.x = flip ? -1 : 1;
     this.mesh.visible = true;
     this.blob.visible = true;
@@ -259,8 +262,12 @@ export class Actor {
   }
 
   private cur?: Pose;
+  private leanAmt = 0;
+  private flipped = false;
   draw(p: Pose) {
     this.cur = p;
+    this.leanAmt = p.lean ?? 0;
+    this.mesh.rotation.z = this.flipped ? this.leanAmt : -this.leanAmt;
     const key = JSON.stringify(p);
     if (key === this.last) return;
     this.last = key;
@@ -274,8 +281,7 @@ export class Actor {
     const squash = p.squash ?? 1;
     c.translate(W / 2 + (p.shake ?? 0), (p.bob ?? 0));
     c.translate(0, FEET);
-    c.rotate(p.lean ?? 0);
-    c.scale(1 / Math.sqrt(squash), squash);
+    c.scale(1 / Math.sqrt(squash), squash); // the lean is the card's rotation now (place/draw), not the drawing's
     c.translate(0, -FEET);
     const soot = clamp01(p.soot ?? 0);
     const belly = s.belly ?? 0;
