@@ -83,7 +83,7 @@ const pavingTex = canvasTexture(512, 512, (c) => {
 pavingTex.wrapS = pavingTex.wrapT = THREE.RepeatWrapping;
 const earthTex = canvasTexture(512, 512, (c) => {
   const r = rng(13);
-  const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#b06a38'); g.addColorStop(1, '#8a4e2a');
+  const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#8e623c'); g.addColorStop(1, '#5e3e24');
   c.fillStyle = g; c.fillRect(0, 0, 512, 512);
   for (let y = 0; y < 512; y += 30 + r() * 40) { c.fillStyle = `rgba(${r() < 0.5 ? '230,170,90' : '90,50,25'},${0.12 + r() * 0.12})`; c.fillRect(0, y, 512, 4 + r() * 10); }
   for (let i = 0; i < 3000; i++) { c.fillStyle = r() < 0.5 ? 'rgba(60,30,15,0.2)' : 'rgba(240,190,120,0.2)'; c.fillRect(r() * 512, r() * 512, 2, 2); }
@@ -107,7 +107,7 @@ const brickTex = canvasTexture(256, 128, (c) => {
   c.fillStyle = '#6a3a1a'; c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.fillText('50', 128, 70);
 });
 const cashM = new THREE.MeshStandardMaterial({ map: brickTex, roughness: 0.8 });
-const burlap = paint('burlap', { base: '#c8a874', seed: 21 });
+const burlap = std('#9a947e', 0.95); // plain grey-tan sacking (painted burlap under the warm light read as pumpkins)
 const turfM = paint('grass', { base: '#4caa38', seed: 22 });
 const woodM = paint('wood', { base: '#a8743e', seed: 23, grime: 0.05 });
 const darkWood = paint('wood', { base: '#5a3a24', seed: 24, grime: 0.08 });
@@ -187,7 +187,7 @@ function palm(parent: THREE.Object3D, x: number, z: number, h = 7, seed = 1) {
 /** A burlap sand sack, tied at the neck. Origin at its base. */
 function sack(parent: THREE.Object3D, x: number, y: number, z: number, ry = 0, s = 1) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(s); parent.add(g);
-  const b = mesh(new THREE.SphereGeometry(0.25, 12, 10), burlap, g, 0, 0.24, 0); b.scale.set(1, 1.15, 0.85);
+  const b = mesh(new THREE.CapsuleGeometry(0.2, 0.22, 4, 10), burlap, g, 0, 0.3, 0); b.scale.set(1, 1, 0.75);
   mesh(new THREE.CylinderGeometry(0.06, 0.12, 0.14, 8), burlap, g, 0, 0.55, 0);
   mesh(new THREE.TorusGeometry(0.065, 0.015, 5, 10), std('#6a4a2a'), g, 0, 0.53, 0).rotation.x = Math.PI / 2;
   return g;
@@ -411,15 +411,14 @@ export function buildWorld(scene: THREE.Scene): World {
   for (let i = 0; i < 14; i++) sack(roomSacks, -2.6 + (i % 7) * 0.5, Math.floor(i / 7) * 0.42, -7.8, R() * 3, 0.9);
   const bulb = mesh(new THREE.SphereGeometry(0.09, 10, 8), bulbM, room, 0, 2.9, -4.5, false); void bulb;
   // the company van at the kerb, back doors open, a sack in it
-  const van = new THREE.Group(); van.position.set(-4.2, 0, 4.4); root.add(van);
+  const van = new THREE.Group(); van.position.set(-2.8, 0, 6.2); van.rotation.y = -Math.PI / 2; root.add(van); // parked nose out, its back doors to the shop
   box(4.8, 1.9, 2.0, std('#f4f2ec', 0.35, 0.2), van, 0, 1.4, 0);
   box(1.3, 1.1, 1.96, std('#f4f2ec', 0.35, 0.2), van, 2.9, 1.0, 0);
   box(0.9, 0.7, 2.0, glass, van, 2.95, 1.55, 0);
   const logo = box(2.6, 0.8, 0.02, signMat(signTex('GRAMA SINTÉTICA', '#ffffff', '#1f7a2a', 1024, 300)), van, -0.2, 1.6, 1.01); void logo;
   const logo2 = box(2.6, 0.8, 0.02, signMat(signTex('GRAMA SINTÉTICA', '#ffffff', '#1f7a2a', 1024, 300)), van, -0.2, 1.6, -1.01); logo2.rotation.y = Math.PI;
   for (const [x, z] of [[1.8, 0.95], [1.8, -0.95], [-1.7, 0.95], [-1.7, -0.95]]) { const w = mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.26, 16), tyre, van, x, 0.38, z); w.rotation.x = Math.PI / 2; }
-  box(0.04, 1.6, 0.95, std('#e8e6e0', 0.4, 0.2), van, -2.75, 1.35, 1.35).rotation.y = -1.2; // the back doors open
-  box(0.04, 1.6, 0.95, std('#e8e6e0', 0.4, 0.2), van, -2.75, 1.35, -1.35).rotation.y = 1.2;
+  box(0.04, 1.5, 1.9, std('#1a1a1c', 0.9), van, -2.41, 1.35, 0); // the open back: dark inside
   const vanSacks = new THREE.Group(); van.add(vanSacks);
   for (let i = 0; i < 4; i++) sack(vanSacks, -2.1 + (i % 2) * 0.5, 0.55 + Math.floor(i / 2) * 0.4, -0.4 + (i % 2) * 0.6, i, 0.9);
   const carried = new THREE.Group(); root.add(carried); sack(carried, 0, 0, 0, 0, 0.95);
@@ -435,7 +434,7 @@ export function buildWorld(scene: THREE.Scene): World {
   for (let i = 0; i < 6; i++) streetLamp(root, -25 + i * 10, 2.75, 1);
   const cableM = std('#1a1a1a', 0.6);
   for (let i = 0; i < 9; i++) {
-    const x = -40 + i * 10;
+    const x = -45 + i * 10; // never at x = 0: a pole in front of the shop door blocked the close shots
     mesh(new THREE.CylinderGeometry(0.11, 0.14, 9, 8), concrete, root, x, 4.5, 2.6);
     box(1.6, 0.1, 0.1, concrete, root, x, 8.6, 2.6);
     if (i < 8) for (const dz of [-0.6, 0, 0.6]) for (let k = 0; k < 6; k++) { // a sagging cable in six straight pieces
@@ -550,7 +549,7 @@ export function buildWorld(scene: THREE.Scene): World {
   const cash = new THREE.InstancedMesh(new THREE.BoxGeometry(0.32, 0.12, 0.16), cashM, N);
   let ci = 0;
   for (let c = 0; c < 5; c++) {
-    const cx = -4.6 + c * 2.3, cz = -3.6;
+    const cx = c < 3 ? -4.6 : 4.6, cz = c < 3 ? -3.0 + c * 2.2 : -2.0 + (c - 3) * 2.2; // along the side walls, in shot from the door
     for (const [w, h, d, x, y, z] of [[1.9, 0.05, 1.4, 0, 0.1, 0], [1.9, 0.05, 1.4, 0, 1.9, 0], [0.05, 1.85, 1.4, -0.95, 1.0, 0], [0.05, 1.85, 1.4, 0.95, 1.0, 0], [1.9, 1.85, 0.05, 0, 1.0, -0.7]] as number[][]) box(w, h, d, cageM, vault, cx + x, y, cz + z);
     for (let y = 0; y < 7; y++) for (let ix = 0; ix < 5; ix++) for (let iz = 0; iz < 4; iz++) {
       m4.compose(V(VAULT.x + cx - 0.72 + ix * 0.36, 0.2 + y * 0.13 + 0.06, cz - 0.5 + iz * 0.3), new THREE.Quaternion(), V(1, 1, 1));
@@ -566,7 +565,9 @@ export function buildWorld(scene: THREE.Scene): World {
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; const bo = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.6, 10), chrome, doorG, Math.cos(a) * 1.45, Math.sin(a) * 1.45, 0); bo.rotation.x = Math.PI / 2; }
   const wheel = mesh(new THREE.TorusGeometry(0.45, 0.05, 8, 24), chrome, doorG, 0, 0, 0.32); void wheel;
   for (let i = 0; i < 3; i++) box(0.9, 0.05, 0.05, chrome, doorG, 0, 0, 0.32).rotation.z = (i * Math.PI) / 3;
-  box(12, 4, 0.3, steelM, vault, 0, 2, 5.2).visible = false; // (the front wall is left open for the camera)
+  box(4.1, 4, 0.3, steelM, vault, -3.95, 2, 5.2); box(4.3, 4, 0.3, steelM, vault, 3.85, 2, 5.2); box(3.6, 0.4, 0.3, steelM, vault, -0.1, 3.8, 5.2); // the front wall round the door
+  box(12, 0.2, 10, paint('slabs', { base: '#8a8e90', seed: 45 }), vault, 0, -0.1, 10); // the corridor outside
+  box(12, 4.4, 0.3, std('#c8ccd0', 0.8), vault, 0, 2.2, 15); box(0.3, 4.4, 10, std('#c8ccd0', 0.8), vault, -6, 2.2, 10); box(0.3, 4.4, 10, std('#c8ccd0', 0.8), vault, 6, 2.2, 10); box(12, 0.3, 10, std('#9aa0a6', 0.8), vault, 0, 4.3, 10);
   // the hole in the floor: a dark ring of broken concrete, rubble, a rope from the tunnel
   const floorHole = new THREE.Group(); floorHole.position.set(VAULT.x + 0.5, 0.01, 0.3); root.add(floorHole);
   mesh(new THREE.CircleGeometry(0.6, 20), std('#140c06', 1), floorHole, 0, 0.005, 0, false).rotation.x = -Math.PI / 2;

@@ -230,7 +230,7 @@ const VAULT_LOOK: Look = {
   ...STREET,
   envKind: 'night', env: 0.7, hemiSky: '#dceaff', hemiGround: '#5a6470', hemi: 1.0, key: 1.6, keyColor: '#e8f0ff',
   keyDir: V(0.2, 0.9, 0.35).normalize(), tint: [0.96, 1.0, 1.06], fogDensity: 0.001, clear: '#2a3440',
-  grade: { ...STREET.grade, warm: -0.04, sat: 1.6, exposure: 1.02, liftTint: [0.88, 0.95, 1.12] },
+  grade: { ...STREET.grade, warm: -0.04, sat: 1.6, exposure: 1.12, liftTint: [0.88, 0.95, 1.12] },
   shadow: [VAULT.x, VAULT.z, 7], lamp: 0,
 };
 const DAWN: Look = {
@@ -249,7 +249,7 @@ const vaultP = (x: number, y: number, z: number) => VAULT.clone().add(V(x, y, z)
 const lotP = (x: number, y: number, z: number) => LOT.clone().add(V(x, y, z));
 const SIDEWALK = 0.18; // the sidewalk's top
 const DOOR = V(0, SIDEWALK, 0.4); // just outside the shop's open front
-const HOOK_CAM: Cam = { pos: V(1.9, 0.75, 3.2), tgt: V(0.3, 0.75, 0.8), fov: 46 }; // frame 1 (and the loop's last)
+const HOOK_CAM: Cam = { pos: V(2.7, 1.2, 4.6), tgt: V(0.2, 1.0, 0.7), fov: 46 }; // frame 1 (and the loop's last)
 
 function shots(): Shot[] {
   const w = () => FILM!.world;
@@ -277,7 +277,7 @@ function shots(): Shot[] {
       // frame 1: low on the sidewalk, g1 unrolling a strip of fake turf, grinning, the shop's green front behind him
       id: 'hook: the grass shop',
       a: W.open, b: W.bank - 0.15, look: SHOPFRONT, aperture: 1.0, shutterMax: 0.4,
-      cam: (t) => ({ pos: move(t, 0, W.bank, HOOK_CAM.pos, V(2.4, 1.05, 3.9), easeCam), tgt: move(t, 0, W.bank, HOOK_CAM.tgt, V(0.0, 1.1, 0.6), easeCam), fov: 46 }),
+      cam: (t) => ({ pos: move(t, 0, W.bank, HOOK_CAM.pos, V(3.1, 1.5, 5.5), easeCam), tgt: move(t, 0, W.bank, HOOK_CAM.tgt, V(-0.2, 1.4, 0.5), easeCam), fov: 46 }),
       act: (t, f) => {
         unroll(f, t, 0.15 + 0.35 * easeOutCubic(remap(t, 0, W.bank)));
         f.put('g2', DOOR.clone().add(V(-1.4, 0, -0.2)), { face: 'smug', arms: 'cross', look: 0.5 });
@@ -301,7 +301,7 @@ function shots(): Shot[] {
       a: W.but, b: W.brazil, look: SHOP_IN, aperture: 0.9,
       cam: (t) => ({ pos: move(t, W.but, W.brazil, V(0.6, 1.5, 0.8), V(0.3, 1.4, -1.2), easeCam), tgt: V(0.2, 1.1, -6.5), fov: 48 }),
       act: (t, f) => {
-        f.put('g2', V(-0.6, 0.05, -3.9), { face: 'smug', arms: 'cross', lean: -0.12, look: 0.4 });
+        f.put('g2', V(0.7, 0.05, -3.5), { face: 'smug', arms: 'cross', lean: -0.12, look: 0.4 });
         f.put('g1', V(1.3, 0.05, -5.6), { face: 'smirk', arms: 'hips', look: -0.6, emote: 'bulb', emoteK: smoothstep(W.but + 0.5, W.but + 0.8, t) });
       },
     },
@@ -321,7 +321,7 @@ function shots(): Shot[] {
       // "The sign says Synthetic Grass.": the sign over the green front, pushed in on; g3 on the sidewalk below with a roll
       id: 'the sign',
       a: W.sign, b: W.every, look: SHOPFRONT, aperture: 0.7,
-      cam: (t) => ({ pos: move(t, W.sign, W.every, V(-2.2, 2.0, 6.2), V(-1.1, 2.9, 4.4), easeCamSettle), tgt: V(0, 3.6, 0), fov: 44 }),
+      cam: (t) => ({ pos: move(t, W.sign, W.every, V(-0.9, 2.1, 4.6), V(-0.5, 2.9, 3.5), easeCamSettle), tgt: V(0, 3.6, 0), fov: 46 }), // clear of the van and the traffic lane
       act: (t, f) => {
         drive(t);
         f.put('g3', DOOR.clone().add(V(1.6, 0, 0.5)), { face: 'neutral', arms: 'raise', look: 0.3 });
@@ -332,13 +332,13 @@ function shots(): Shot[] {
       // "Every few days, sacks of sand leave the house.": g1 carries a sack out to the van; g3 heaves one in
       id: 'sacks leave the house',
       a: W.every, b: W.neighbors, look: SHOPFRONT, aperture: 0.9, shutterMax: 0.5,
-      cam: (t) => ({ pos: move(t, W.every, W.neighbors, V(-0.4, 0.9, 4.6), V(-1.5, 1.2, 5.6), easeCam), tgt: move(t, W.every, W.neighbors, V(-1.4, 1.0, 1.4), V(-3.4, 1.1, 3.0), easeCam), fov: 46 }),
+      cam: (t) => ({ pos: move(t, W.every, W.neighbors, V(3.2, 1.0, 4.4), V(2.4, 1.3, 5.2), easeCam), tgt: move(t, W.every, W.neighbors, V(-0.6, 1.0, 1.4), V(-2.4, 1.1, 3.0), easeCam), fov: 46 }),
       act: (t, f) => {
         const k = easeInOutSine(remap(t, W.every, W.neighbors - 0.2));
-        const p = DOOR.clone().lerp(V(-2.2, 0, 3.6), k);
+        const p = DOOR.clone().lerp(V(-2.5, 0, 3.3), k);
         f.put('g1', p, { face: 'determined', arms: 'raise', walk: k < 0.99 ? t * 2.2 : undefined, lean: -0.08, look: -0.4 }, true);
         w().carried.position.copy(p).add(V(0.0, 1.32, 0.12));
-        f.put('g3', V(-2.6, 0, 3.4), { face: 'neutral', arms: 'up', look: 0.4 });
+        f.put('g3', V(-3.4, 0, 3.4), { face: 'neutral', arms: 'up', look: 0.4 });
         drive(t);
       },
     },
@@ -369,7 +369,7 @@ function shots(): Shot[] {
       a: W.because, b: W.their, look: CUT_LOOK, aperture: 0.4, shutterMax: 0.5,
       cam: (t) => {
         const k = easeCam(remap(t, W.because, W.their));
-        return { pos: cutP(lerp(9, 7.5, k), lerp(2.6, -2.2, k), lerp(11, 9.5, k)), tgt: cutP(0, lerp(0.6, -3.5, k), lerp(9, 8.5, k)), fov: 50 };
+        return { pos: cutP(lerp(15, 12, k), lerp(3.2, -1.4, k), lerp(11, 9.5, k)), tgt: cutP(0, lerp(0.2, -2.8, k), lerp(9, 8.5, k)), fov: 50 };
       },
       act: (t, f) => {
         cutDrive(t);
@@ -381,8 +381,9 @@ function shots(): Shot[] {
       id: 'crawling toward the vault',
       a: W.their, b: W.three, look: TUNNEL, aperture: 0.8,
       cam: (t) => {
+        const z = 7 + (t - W.their) * 1.8; // follows the digger
         const k = easeCam(remap(t, W.their, W.three));
-        return { pos: cutP(2.6, TUNNEL_Y + 0.6, lerp(5.5, 12.5, k)), tgt: cutP(0, TUNNEL_Y + 0.3, lerp(9, 19, k)), fov: 48 };
+        return { pos: cutP(lerp(4.2, 3.0, k), TUNNEL_Y + 0.9, z + 1.4), tgt: cutP(0, TUNNEL_Y + 0.35, z + 0.6), fov: 48 };
       },
       act: (t, f) => {
         const z = 7 + (t - W.their) * 1.8;
@@ -394,7 +395,7 @@ function shots(): Shot[] {
       // "Three months of digging.": the back room filling with sacks; g1 drops another on the pile
       id: 'three months of digging',
       a: W.three, b: W.then, look: SHOP_IN, aperture: 0.8,
-      cam: (t) => ({ pos: move(t, W.three, W.then, V(1.8, 1.6, -4.4), V(1.2, 1.3, -5.4), easeCamSettle), tgt: V(-1.0, 0.6, -7.8), fov: 46 }),
+      cam: (t) => ({ pos: move(t, W.three, W.then, V(2.6, 1.8, -2.6), V(2.1, 1.5, -3.6), easeCamSettle), tgt: V(-0.8, 0.6, -7.6), fov: 48 }),
       act: (t, f) => {
         w().roomSacks.scale.y = 0.4 + 0.6 * easeOutCubic(remap(t, W.three, W.then));
         f.put('g1', V(0.6, 0.05, -6.6), { face: 'determined', arms: 'raise', look: -0.5 }, true);
@@ -408,7 +409,7 @@ function shots(): Shot[] {
       a: W.then, b: W.and, look: TUNNEL, aperture: 1.1, shutterMax: 0.5,
       cam: (t) => {
         const k = easeCamSettle(remap(t, W.wall - 0.1, W.concrete));
-        return { pos: cutP(lerp(2.0, 3.4, k), lerp(TUNNEL_Y + 0.5, -1.6, k), lerp(23.6, 22.2, k)), tgt: cutP(0, lerp(TUNNEL_Y + 0.4, -0.6, k), 25.6), fov: lerp(44, 50, k) };
+        return { pos: cutP(lerp(2.6, 3.4, k), lerp(TUNNEL_Y + 0.7, TUNNEL_Y + 1.1, k), 24.3), tgt: cutP(0, lerp(TUNNEL_Y + 0.4, TUNNEL_Y + 0.7, k), 24.9), fov: 46 };
       },
       act: (t, f) => {
         const hit = t > W.wall - 0.05;
@@ -426,7 +427,7 @@ function shots(): Shot[] {
       // "And the vault is only closed for one weekend.": inside the vault: the guard swings the round door shut on Friday
       id: 'closed one weekend',
       a: W.and, b: W.monday, look: VAULT_LOOK, aperture: 0.6,
-      cam: (t) => ({ pos: move(t, W.and, W.monday, vaultP(2.6, 1.7, -2.2), vaultP(1.6, 1.6, -1.0), easeCam), tgt: vaultP(-0.4, 1.6, 4.6), fov: 48 }),
+      cam: (t) => ({ pos: move(t, W.and, W.monday, vaultP(-2.9, 1.7, -3.8), vaultP(-2.5, 1.55, -2.7), easeCam), tgt: vaultP(0.2, 1.4, 4.6), fov: 50 }),
       act: (t, f) => {
         const k = easeInOutSine(remap(t, W.and + 0.2, W.weekend + 0.3));
         w().vaultDoor.rotation.y = lerp(-1.6, 0, k);
@@ -437,7 +438,7 @@ function shots(): Shot[] {
       // "Monday, it opens.": from outside, the door swinging open, the guard and the manager in front of it
       id: 'monday it opens',
       a: W.monday, b: W.over, look: VAULT_LOOK, aperture: 0.7,
-      cam: (t) => ({ pos: move(t, W.monday, W.over, vaultP(1.8, 1.5, 9.6), vaultP(1.0, 1.4, 8.4), easeCam), tgt: vaultP(0, 1.5, 4), fov: 46 }),
+      cam: (t) => ({ pos: move(t, W.monday, W.over, vaultP(1.4, 1.8, 12.6), vaultP(0.9, 1.65, 11.2), easeCam), tgt: vaultP(0, 1.4, 3), fov: 46 }),
       act: (t, f) => {
         const k = easeOutCubic(remap(t, W.monday + 0.1, W.over));
         w().vaultDoor.rotation.y = lerp(0, -1.7, k);
@@ -482,11 +483,11 @@ function shots(): Shot[] {
       // frowning before, now nods along
       id: 'looked like business',
       a: W.so, b: W.three2, look: SHOPFRONT, aperture: 0.8,
-      cam: (t) => ({ pos: move(t, W.so, W.three2, V(-6.4, 1.3, 6.8), V(-5.6, 1.2, 5.6), easeCam), tgt: V(-3.4, 1.2, 2.8), fov: 46 }),
+      cam: (t) => ({ pos: move(t, W.so, W.three2, V(-9.4, 1.5, 2.4), V(-8.5, 1.4, 2.1), easeCam), tgt: V(-2.8, 1.1, 2.9), fov: 46 }),
       act: (t, f) => {
         const k = remap(t, W.so, W.so + 1.2);
         f.put('g1', V(-2.4, 0, 3.6), { face: 'smirk', arms: k < 1 ? 'raise' : 'down', look: -0.3 }, true);
-        w().carried.position.copy(V(-2.4, 1.32, 3.7)).lerp(V(-5.0, 0.9, 4.4), easeInOutSine(k));
+        w().carried.position.copy(V(-2.4, 1.32, 3.7)).lerp(V(-2.8, 0.9, 4.3), easeInOutSine(k));
         f.put('n1', V(-7.2, SIDEWALK, 0.6), { face: 'neutral', arms: 'down', look: 0.6, bob: 4 * Math.abs(Math.sin(t * 4)) });
         f.put('g3', V(-4.2, SIDEWALK, 2.2), { face: 'smirk', arms: 'hips', look: 0.2 });
       },
@@ -495,10 +496,10 @@ function shots(): Shot[] {
       // "Three months of perfect hiding.": Saturday dawn: the same sacks out of the same door, one gaping with cash
       id: 'perfect hiding (dawn)',
       a: W.three2, b: W.then2, look: DAWN, aperture: 0.8,
-      cam: (t) => ({ pos: move(t, W.three2, W.then2, V(1.6, 1.0, 5.4), V(0.8, 1.2, 4.4), easeCamSettle), tgt: V(-2.0, 0.9, 2.2), fov: 46 }),
+      cam: (t) => ({ pos: move(t, W.three2, W.then2, V(3.0, 1.4, 5.0), V(2.4, 1.4, 4.4), easeCamSettle), tgt: V(-1.6, 1.0, 2.2), fov: 48 }),
       act: (t, f) => {
         const k = easeInOutSine(remap(t, W.three2, W.then2));
-        const p = DOOR.clone().lerp(V(-2.3, 0, 3.6), k);
+        const p = DOOR.clone().lerp(V(-2.5, 0, 3.3), k);
         f.put('g2', p, { face: 'smug', arms: 'raise', walk: t * 2, look: -0.4 }, true);
         w().carried.position.copy(p).add(V(0, 1.32, 0.12));
         f.put('g1', V(-2.8, 0, 3.4), { face: 'smirk', arms: 'up', look: 0.3 });
@@ -561,7 +562,7 @@ function shots(): Shot[] {
       act?.(t, f);
     };
   }
-  joinAt(S, 'hook', W.bank - 0.15, 0.7); // the whip round to the bank
+  joinAt(S, 'hook', W.bank - 0.15, 0.7, 0, true); // the whip round to the bank, turning on the short arc (a slid aim passed under the lens: black and white frames)
   return S;
 }
 
