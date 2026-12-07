@@ -200,7 +200,7 @@ const STREET: Look = {
   key: 3.4, keyColor: '#ffefd0',
   fog: '#c0d4e4', fogDensity: 0.004, clear: '#8ab8e8', tint: [1.04, 1.0, 0.95],
   ink: 1.0, inkWidth: 1.7, bloom: 0.15, bloomThreshold: 1.2,
-  grade: { exposure: 0.96, lift: 0.08, gain: 1.0, sat: 2.2, contrast: 1.1, gamma: 0.98, warm: 0.05, liftTint: [0.95, 0.88, 1.06], vignette: 0.42 },
+  grade: { exposure: 1.08, lift: 0.07, gain: 1.0, sat: 1.55, contrast: 1.18, gamma: 0.96, warm: 0.06, liftTint: [0.95, 0.88, 1.06], vignette: 0.85 },
   shadow: [0, 6, 18],
   sky: { top: '#0a48c0', horizon: '#64acec', bottom: '#c0d4e4', clouds: 0.55, cloudCol: '#ffffff', stars: 0, moon: 0, bands: 0 },
   lamp: 0,
@@ -211,26 +211,26 @@ const SHOP_IN: Look = {
   ...STREET,
   envKind: 'warm', env: 0.6, hemiSky: '#ffe8c8', hemiGround: '#8a6a4a', hemi: 0.95, key: 2.2,
   tint: [1.06, 0.98, 0.9], fogDensity: 0.002,
-  grade: { ...STREET.grade, warm: 0.09, exposure: 1.0, sat: 1.9 },
+  grade: { ...STREET.grade, warm: 0.09, exposure: 1.22, sat: 1.35 },
   shadow: [0, -4, 7], lamp: 0.6,
 };
 const CUT_LOOK: Look = {
   ...STREET, shadow: [CUT.x - 3, CUT.z + 9, 22], fogDensity: 0.002,
-  grade: { ...STREET.grade, exposure: 1.0 },
+  grade: { ...STREET.grade, exposure: 1.3, sat: 1.45 },
 };
 /** the tunnel close-ups: the bulbs' warm pools in the dark earth (Rick's lantern-lit night language) */
 const TUNNEL: Look = {
   ...CUT_LOOK,
   hemi: 0.45, hemiSky: '#ffd8a8', hemiGround: '#5a3a20', key: 1.2, keyColor: '#ffe0b8', env: 0.35, envKind: 'warm',
   tint: [1.08, 0.92, 0.78],
-  grade: { ...STREET.grade, exposure: 1.05, warm: 0.12, sat: 1.8, lift: 0.09, liftTint: [0.9, 0.85, 1.1] },
+  grade: { ...STREET.grade, exposure: 1.45, warm: 0.1, sat: 1.35, lift: 0.1, liftTint: [0.9, 0.85, 1.1] },
   lamp: 1.5,
 };
 const VAULT_LOOK: Look = {
   ...STREET,
-  envKind: 'night', env: 0.7, hemiSky: '#dceaff', hemiGround: '#5a6470', hemi: 1.0, key: 1.6, keyColor: '#e8f0ff',
-  keyDir: V(0.2, 0.9, 0.35).normalize(), tint: [0.96, 1.0, 1.06], fogDensity: 0.001, clear: '#2a3440',
-  grade: { ...STREET.grade, warm: -0.04, sat: 1.6, exposure: 1.12, liftTint: [0.88, 0.95, 1.12] },
+  envKind: 'warm', env: 0.8, hemiSky: '#fff0dc', hemiGround: '#6a5a50', hemi: 1.1, key: 1.8, keyColor: '#ffe8c8',
+  keyDir: V(0.2, 0.9, 0.35).normalize(), tint: [1.04, 1.0, 0.95], fogDensity: 0.001, clear: '#2a3440',
+  grade: { ...STREET.grade, warm: 0.07, sat: 1.7, exposure: 1.5, liftTint: [0.88, 0.95, 1.12] },
   shadow: [VAULT.x, VAULT.z, 7], lamp: 0,
 };
 const DAWN: Look = {
@@ -240,7 +240,7 @@ const DAWN: Look = {
   sky: { top: '#2a58b0', horizon: '#ffb07a', bottom: '#d8a088', clouds: 0.55, cloudCol: '#ffd0b0', stars: 0, moon: 0, bands: 0 },
   fog: '#d8a088', fogDensity: 0.006,
 };
-const LOT_LOOK: Look = { ...STREET, shadow: [LOT.x - 2, LOT.z - 6, 14] };
+const LOT_LOOK: Look = { ...STREET, shadow: [LOT.x - 2, LOT.z - 6, 14], grade: { ...STREET.grade, exposure: 1.2, sat: 1.7 } };
 
 // ---------------------------------------------------------------- spots
 const HEAD = (p: THREE.Vector3, h = 1.5) => p.clone().add(V(0, 0.82 * h, 0));
@@ -311,6 +311,7 @@ function shots(): Shot[] {
       a: W.brazil, b: W.sign, look: STREET, aperture: 0.2, hand: 0.3,
       cam: (t) => ({ pos: move(t, W.brazil, W.sign, V(-16, 6.2, 12.5), V(-10, 5.2, 10.5), easeCam), tgt: V(1, 2.4, 3), fov: 52 }),
       act: (t, f) => {
+        w().van.visible = false; // QC v2: the parked van filled the foreground of this wide
         drive(t + 3);
         unroll(f, t, 0.5);
         f.put('n1', V(-7, SIDEWALK, 0.5), { face: 'neutral', arms: 'cross', look: 0.3 });
@@ -321,10 +322,10 @@ function shots(): Shot[] {
       // "The sign says Synthetic Grass.": the sign over the green front, pushed in on; g3 on the sidewalk below with a roll
       id: 'the sign',
       a: W.sign, b: W.every, look: SHOPFRONT, aperture: 0.7,
-      cam: (t) => ({ pos: move(t, W.sign, W.every, V(-0.9, 2.1, 4.6), V(-0.5, 2.9, 3.5), easeCamSettle), tgt: V(0, 3.6, 0), fov: 46 }), // clear of the van and the traffic lane
+      cam: (t) => ({ pos: move(t, W.sign, W.every, V(-1.4, 1.5, 5.0), V(-0.9, 1.9, 4.0), easeCamSettle), tgt: V(0, 2.6, 0), fov: 50 }), // clear of the van and the traffic lane
       act: (t, f) => {
         drive(t);
-        f.put('g3', DOOR.clone().add(V(1.6, 0, 0.5)), { face: 'neutral', arms: 'raise', look: 0.3 });
+        f.put('g3', DOOR.clone().add(V(0.9, 0, 0.6)), { face: 'smirk', arms: 'point', look: 0.3 });
         f.put('g2', DOOR.clone().add(V(-1.3, 0, 0.1)), { face: 'smug', arms: 'cross', look: 0.5 });
       },
     },
@@ -346,20 +347,20 @@ function shots(): Shot[] {
       // "The neighbors frown.": the bookseller in his doorway and the lady at the bakery, both frowning at the van
       id: 'the neighbors frown',
       a: W.neighbors, b: W.who, look: STREET, aperture: 1.0,
-      cam: (t) => ({ pos: move(t, W.neighbors, W.who, V(-5.0, 1.4, 4.2), V(-5.6, 1.45, 3.4), easeCamSettle), tgt: V(-7.0, 1.3, 0.5), fov: 42 }),
+      cam: (t) => ({ pos: move(t, W.neighbors, W.who, V(-6.0, 1.45, 5.6), V(-6.4, 1.45, 4.8), easeCamSettle), tgt: V(-6.7, 1.15, 0.9), fov: 46 }),
       act: (t, f) => {
         f.put('n1', V(-7.2, SIDEWALK, 0.6), { face: 'angry', arms: 'cross', look: 0.7, emote: '?', emoteK: smoothstep(W.neighbors + 0.3, W.neighbors + 0.6, t) });
-        f.put('n2', V(-6.0, SIDEWALK, 1.4), { face: 'worried', arms: 'hips', look: 0.6 }, true);
+        f.put('n2', V(-6.2, SIDEWALK, 1.2), { face: 'worried', arms: 'hips', look: 0.6 }, true);
       },
     },
     {
       // '"Who buys fake grass downtown?"': the bookseller says it to her, shrugging at the shop
       id: 'who buys fake grass',
       a: W.who, b: W.because, look: STREET, aperture: 1.3,
-      cam: (t) => ({ pos: move(t, W.who, W.because, V(-6.2, 1.5, 3.3), V(-6.6, 1.45, 2.7), easeCam), tgt: HEAD(V(-7.2, SIDEWALK, 0.6)).add(V(0.3, -0.1, 0)), fov: 38 }),
+      cam: (t) => ({ pos: move(t, W.who, W.because, V(-6.2, 1.5, 4.4), V(-6.5, 1.45, 3.8), easeCam), tgt: V(-6.75, 1.3, 0.9), fov: 44 }),
       act: (t, f) => {
         f.put('n1', V(-7.2, SIDEWALK, 0.6), { face: 'angry', arms: 'shrug', look: 0.8, talk: t < W.because - 0.1 ? mouth(t) : 0 });
-        f.put('n2', V(-6.1, SIDEWALK, 1.3), { face: 'worried', arms: 'hips', look: -0.6 }, true);
+        f.put('n2', V(-6.2, SIDEWALK, 1.2), { face: 'worried', arms: 'hips', look: -0.6 }, true);
       },
     },
     {
@@ -369,7 +370,7 @@ function shots(): Shot[] {
       a: W.because, b: W.their, look: CUT_LOOK, aperture: 0.4, shutterMax: 0.5,
       cam: (t) => {
         const k = easeCam(remap(t, W.because, W.their));
-        return { pos: cutP(lerp(15, 12, k), lerp(3.2, -1.4, k), lerp(11, 9.5, k)), tgt: cutP(0, lerp(0.2, -2.8, k), lerp(9, 8.5, k)), fov: 50 };
+        return { pos: cutP(lerp(13, 6.5, k), lerp(2.2, -2.6, k), lerp(9.5, 7.6, k)), tgt: cutP(0, lerp(0.0, -3.4, k), lerp(8.5, 7.0, k)), fov: 48 };
       },
       act: (t, f) => {
         cutDrive(t);
@@ -383,7 +384,7 @@ function shots(): Shot[] {
       cam: (t) => {
         const z = 7 + (t - W.their) * 1.8; // follows the digger
         const k = easeCam(remap(t, W.their, W.three));
-        return { pos: cutP(lerp(4.2, 3.0, k), TUNNEL_Y + 0.9, z + 1.4), tgt: cutP(0, TUNNEL_Y + 0.35, z + 0.6), fov: 48 };
+        return { pos: cutP(lerp(4.0, 3.3, k), TUNNEL_Y + 0.85, z + 0.4), tgt: cutP(0, TUNNEL_Y + 0.35, z + 0.2), fov: 48 }; // v2: back far enough for the whole digger
       },
       act: (t, f) => {
         const z = 7 + (t - W.their) * 1.8;
@@ -438,7 +439,7 @@ function shots(): Shot[] {
       // "Monday, it opens.": from outside, the door swinging open, the guard and the manager in front of it
       id: 'monday it opens',
       a: W.monday, b: W.over, look: VAULT_LOOK, aperture: 0.7,
-      cam: (t) => ({ pos: move(t, W.monday, W.over, vaultP(1.4, 1.8, 12.6), vaultP(0.9, 1.65, 11.2), easeCam), tgt: vaultP(0, 1.4, 3), fov: 46 }),
+      cam: (t) => ({ pos: move(t, W.monday, W.over, vaultP(1.6, 1.7, 10.4), vaultP(1.0, 1.6, 9.2), easeCam), tgt: vaultP(-0.2, 1.3, 5), fov: 48 }),
       act: (t, f) => {
         const k = easeOutCubic(remap(t, W.monday + 0.1, W.over));
         w().vaultDoor.rotation.y = lerp(0, -1.7, k);
@@ -483,7 +484,7 @@ function shots(): Shot[] {
       // frowning before, now nods along
       id: 'looked like business',
       a: W.so, b: W.three2, look: SHOPFRONT, aperture: 0.8,
-      cam: (t) => ({ pos: move(t, W.so, W.three2, V(-9.4, 1.5, 2.4), V(-8.5, 1.4, 2.1), easeCam), tgt: V(-2.8, 1.1, 2.9), fov: 46 }),
+      cam: (t) => ({ pos: move(t, W.so, W.three2, V(-8.6, 1.5, 4.4), V(-7.8, 1.4, 4.0), easeCam), tgt: V(-2.8, 1.1, 2.9), fov: 46 }), // QC v2: off the power pole's line
       act: (t, f) => {
         const k = remap(t, W.so, W.so + 1.2);
         f.put('g1', V(-2.4, 0, 3.6), { face: 'smirk', arms: k < 1 ? 'raise' : 'down', look: -0.3 }, true);
@@ -510,7 +511,7 @@ function shots(): Shot[] {
       // down the row, the dealer beaming
       id: 'eleven cars',
       a: W.then2, b: W.incash, look: LOT_LOOK, aperture: 0.3,
-      cam: (t) => ({ pos: move(t, W.then2, W.incash, lotP(10, 2.2, 4), lotP(6.5, 1.8, 2.5), easeCam), tgt: lotP(-4, 0.9, -8), fov: 50 }),
+      cam: (t) => ({ pos: move(t, W.then2, W.incash, lotP(7.6, 1.8, 2.2), lotP(5.6, 1.6, 1.2), easeCam), tgt: lotP(1.0, 1.0, -5), fov: 50 }),
       act: (t, f) => {
         f.put('g2', lotP(3.2, 0, -2.6), { face: 'smug', arms: 'point', look: -0.6 }, true);
         f.put('dl', lotP(5.0, 0, -2.4), { face: 'laugh', arms: 'coin', look: -0.3, coinMark: 'R$' });
@@ -554,6 +555,7 @@ function shots(): Shot[] {
       ww.shovel.position.set(0, -100, 0);
       ww.spark.position.set(0, -100, 0);
       ww.vaultDoor.rotation.y = 0;
+      ww.van.visible = true;
       ww.cash.count = 700;
       ww.floorHole.visible = false;
       ww.cutCash.visible = false;
@@ -734,7 +736,13 @@ export class Film {
     // the hall's practicals: the gas lamps (their globes and light); the windows always show the bright day outside
     const w = this.world;
     w.lampGlass.emissiveIntensity = 2.4 * look.lamp;
-    w.lampLight.intensity = look.lamp > 1.2 ? 9 : 0; // a hand-placed light for the dark close-ups (cut, stop, mechanism)
+    // v2 (1v1 vs Rick's): a warm pool of light on whatever the camera looks at, so the subject glows and the edges fall
+    // off (his corners/centre brightness 0.23-0.39 against our 0.6-1.0)
+    const toCam = cam.pos.clone().sub(cam.tgt).normalize();
+    w.lampLight.position.copy(cam.tgt).addScaledVector(toCam, 1.6).add(V(0.4, 1.6, 0));
+    w.lampLight.distance = 9; w.lampLight.decay = 1.6;
+    w.lampLight.color.set(look.lamp > 1.2 ? '#ffb060' : '#ffd8a0');
+    w.lampLight.intensity = look.lamp > 1.2 ? 14 : 7;
     w.windowGlass.emissiveIntensity = 1.4 * look.lamp; // hut windows glow at night only
     for (const m of w.towerLights) m.emissiveIntensity = look.lamp ? 3 : 0.4;
     for (const a of Object.values(this.cast)) {

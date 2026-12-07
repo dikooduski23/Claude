@@ -1,8 +1,8 @@
 {
- "_about": "No sound effects (Diyar, Dec 2); music 15 LU under the voice. Original instrumental from vidIQ generate_music, Dec 4 2026.",
+ "_about": "No sound effects (Diyar, Dec 2); music 15 LU under the voice. Original bossa-nova heist instrumental from vidIQ, Dec 7 2026.",
  "end": "last+0.45",
  "music": "music.mp3",
  "bed_under": 15,
  "events": [],
- "music_start": 5.0
+ "music_start": 0.0
 }

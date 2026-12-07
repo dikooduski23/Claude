@@ -83,11 +83,12 @@ const pavingTex = canvasTexture(512, 512, (c) => {
 pavingTex.wrapS = pavingTex.wrapT = THREE.RepeatWrapping;
 const earthTex = canvasTexture(512, 512, (c) => {
   const r = rng(13);
-  const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#8e623c'); g.addColorStop(1, '#5e3e24');
-  c.fillStyle = g; c.fillRect(0, 0, 512, 512);
-  for (let y = 0; y < 512; y += 30 + r() * 40) { c.fillStyle = `rgba(${r() < 0.5 ? '230,170,90' : '90,50,25'},${0.12 + r() * 0.12})`; c.fillRect(0, y, 512, 4 + r() * 10); }
+  // v2: strong coloured strata like Rick's cutaway (his: grass, orange soil with pebbles, blue rock)
+  const bands: [number, string][] = [[0, '#5a6a8a'], [0.22, '#7a5444'], [0.45, '#a8623a'], [0.86, '#c8884a'], [0.95, '#6a8a3a']]; // bottom to top: blue rock, red clay, orange soil, sandy topsoil, a root line
+  bands.forEach(([y0, col], i) => { c.fillStyle = col; c.fillRect(0, y0 * 512, 512, ((bands[i + 1]?.[0] ?? 1) - y0) * 512); });
+  for (let y = 0; y < 512; y += 30 + r() * 40) { c.fillStyle = `rgba(${r() < 0.5 ? '230,170,90' : '90,50,25'},${0.06 + r() * 0.06})`; c.fillRect(0, y, 512, 3 + r() * 6); }
   for (let i = 0; i < 3000; i++) { c.fillStyle = r() < 0.5 ? 'rgba(60,30,15,0.2)' : 'rgba(240,190,120,0.2)'; c.fillRect(r() * 512, r() * 512, 2, 2); }
-  for (let i = 0; i < 50; i++) { c.fillStyle = 'rgba(150,120,100,0.7)'; c.beginPath(); c.ellipse(r() * 512, r() * 512, 3 + r() * 9, 2 + r() * 6, r() * 3, 0, 6.3); c.fill(); }
+  for (let i = 0; i < 160; i++) { c.fillStyle = ['rgba(240,220,190,0.85)', 'rgba(120,90,70,0.8)', 'rgba(200,170,140,0.8)'][i % 3]; c.beginPath(); c.ellipse(r() * 512, r() * 512, 2 + r() * 7, 2 + r() * 5, r() * 3, 0, 6.3); c.fill(); }
 });
 earthTex.wrapS = earthTex.wrapT = THREE.RepeatWrapping;
 const steelTex = canvasTexture(512, 512, (c) => {
@@ -108,7 +109,7 @@ const brickTex = canvasTexture(256, 128, (c) => {
 });
 const cashM = new THREE.MeshStandardMaterial({ map: brickTex, roughness: 0.8 });
 const burlap = std('#9a947e', 0.95); // plain grey-tan sacking (painted burlap under the warm light read as pumpkins)
-const turfM = paint('grass', { base: '#4caa38', seed: 22 });
+const turfM = paint('grass', { base: '#5a9a40', seed: 22 });
 const woodM = paint('wood', { base: '#a8743e', seed: 23, grime: 0.05 });
 const darkWood = paint('wood', { base: '#5a3a24', seed: 24, grime: 0.08 });
 const plywood = paint('wood', { base: '#c89a60', seed: 25 });
@@ -116,6 +117,7 @@ const concrete = paint('slabs', { base: '#b8b0a4', seed: 26 });
 const glass = new THREE.MeshStandardMaterial({ color: '#2a3a48', roughness: 0.08, metalness: 0.3, envMapIntensity: 1.4 });
 const chrome = std('#d8dce0', 0.2, 0.9);
 const tyre = std('#1a1a1c', 0.8);
+const goodsBook = ['#a83a2a', '#2a5a8a', '#e8c040', '#3a7a4a', '#7a3a7a', '#e8e0d0'];
 const SHUT_M = ['#3a7a8a', '#a8402a', '#2a6a3a', '#c8902a'].map((c) => std(c, 0.6));
 const TILE_M = paint('tiles', { base: '#b05a3a', seed: 63 });
 const TRUNK_M = paint('wood', { base: '#8a7258', seed: 31 });
@@ -253,7 +255,7 @@ function shopHouse(parent: THREE.Object3D, x: number, wide: number, color: strin
   }
   // tiled awning over the shop front and the sign above it
   const aw = box(wide + 0.1, 0.12, 1.4, TILE_M, g, 0, 3.35, 0.6); aw.rotation.x = 0.18;
-  box(wide * 0.8, 0.7, 0.08, signMat(signTex(sign, signBg, '#ffffff')), g, 0, 3.85, 0.05);
+  box(wide * 0.86, 0.85, 0.1, signMat(signTex(sign, '#f6efdc', signBg, 1024, 256, 'bold 150px Poppins, sans-serif', signBg)), g, 0, 3.95, 0.16);
   // an AC unit and a satellite dish: everyday clutter
   box(0.8, 0.5, 0.45, std('#e8e8e4', 0.5), g, wide / 2 - 1.0, 6.2, 0.25);
   const dish = mesh(new THREE.SphereGeometry(0.4, 12, 6, 0, 6.3, 0, 0.9), std('#e0e0e0', 0.4, 0.3), g, -wide / 2 + 1, H + 0.9, -1); dish.rotation.x = -1.1;
@@ -383,7 +385,7 @@ export function buildWorld(scene: THREE.Scene): World {
   ];
   rowSpec.forEach(([x, w, col, s, bg], i) => shopHouse(root, x, w, col, s, bg, 60 + i));
   // THE SHOP: freshly painted green, wide open front, its sign, turf rolls and plants out on the sidewalk
-  shopHouse(root, 0, 7, '#5cc04a', 'GRAMA SINTÉTICA', '#1f7a2a', 70, true);
+  shopHouse(root, 0, 7, '#7aa860', 'GRAMA SINTÉTICA', '#2a6a34', 70, true);
   const shopSign2 = box(2.4, 0.9, 0.06, signMat(signTex('Grama • Jardins', '#f4f0e0', '#1f7a2a', 768, 288, 'bold 90px Poppins, sans-serif')), root, -2.6, 2.3, 0.35); shopSign2.rotation.y = 0.12; // a sandwich board
   box(0.06, 0.95, 0.5, darkWood, root, -2.6, 0.62, 0.62).rotation.x = 0.3;
   turfRoll(root, 2.4, 0.18, 0.9, true, 1.4); turfRoll(root, 2.85, 0.18, 0.6, true, 1.2); turfRoll(root, 2.0, 0.18, 0.5, true, 1.5);
@@ -407,6 +409,24 @@ export function buildWorld(scene: THREE.Scene): World {
   // the back curtain: a hanging sheet of fake turf, hiding the door to the back room (and the hole)
   box(1.6, 2.4, 0.04, turfM, room, 1.2, 1.2, -8.6);
   box(1.8, 0.06, 0.06, chrome, room, 1.2, 2.45, -8.58);
+  // v2: shelves packed with garden goods on both side walls (Rick's prize counter: every shelf full and colourful)
+  const goodsCols = ['#e84a3a', '#f0c020', '#2a8ae0', '#f4f0e8', '#8a5a2a', '#3aa84a', '#e870a0', '#ff8a20'];
+  for (const sx of [-3.0, 3.0]) {
+    for (let lv = 0; lv < 4; lv++) {
+      box(0.5, 0.04, 4.6, darkWood, room, sx, 0.4 + lv * 0.62, -4.4);
+      for (let k = 0; k < 14; k++) {
+        const kind = (k * 7 + lv * 3 + (sx > 0 ? 5 : 0)) % 4, col = goodsCols[(k + lv * 2) % 8];
+        const z = -6.5 + k * 0.32;
+        if (kind === 0) box(0.26, 0.34, 0.2, std(col, 0.6), room, sx, 0.59 + lv * 0.62, z); // a seed box
+        else if (kind === 1) mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.24, 10), std(col, 0.4, 0.3), room, sx, 0.54 + lv * 0.62, z); // a can
+        else if (kind === 2) plant(room, sx, z, 0.55, k + lv * 14);
+        else box(0.3, 0.42, 0.14, burlap, room, sx, 0.63 + lv * 0.62, z); // a bag of soil
+      }
+    }
+  }
+  for (let i = 0; i < 3; i++) box(0.7, 0.9, 0.02, signMat(signTex(['PROMOÇÃO!', 'GRAMA 10m²', 'JARDINS'][i], ['#f0c020', '#ffffff', '#e84a3a'][i], '#1a3a1a', 300, 380, 'bold 52px Poppins, sans-serif')), room, -2.4 + i * 1.6, 2.3, -8.82);
+  box(1.4, 0.9, 0.7, woodM, room, 1.6, 0.45, -3.4); box(1.42, 0.05, 0.72, std('#2a6a34', 0.5), room, 1.6, 0.92, -3.4); // the counter
+  box(0.36, 0.26, 0.3, std('#3a3a40', 0.4), room, 1.3, 1.08, -3.4); // a till
   const roomSacks = new THREE.Group(); room.add(roomSacks);
   for (let i = 0; i < 14; i++) sack(roomSacks, -2.6 + (i % 7) * 0.5, Math.floor(i / 7) * 0.42, -7.8, R() * 3, 0.9);
   const bulb = mesh(new THREE.SphereGeometry(0.09, 10, 8), bulbM, room, 0, 2.9, -4.5, false); void bulb;
@@ -445,7 +465,15 @@ export function buildWorld(scene: THREE.Scene): World {
       c.lookAt(p1); c.rotateX(Math.PI / 2);
     }
   }
-  // a news kiosk, a bus stop, rubbish bins, a fruit cart: life on the sidewalk
+  // v2: the bookshop's open door and window show full shelves and a warm lamp (the neighbours' shot was empty dark)
+  for (let lv = 0; lv < 3; lv++) for (let k = 0; k < 18; k++) box(0.12, 0.3 + (k % 3) * 0.05, 0.22, std(goodsBook[(k + lv) % 6], 0.7), root, -9.6 + k * 0.27, 0.42 + lv * 0.46, -0.42);
+  for (let lv = 0; lv < 3; lv++) box(5.0, 0.04, 0.3, darkWood, root, -7.2, 0.25 + lv * 0.46, -0.42);
+  mesh(new THREE.SphereGeometry(0.16, 12, 10), bulbM, root, -7.0, 1.75, -0.3, false);
+  for (let i = 0; i < 6; i++) box(0.5, 0.06, 0.36, std(goodsBook[i % 6], 0.7), root, -9.2 + i * 0.6, 0.9, 0.5); // a table of books on the sidewalk
+  box(3.8, 0.05, 0.6, darkWood, root, -7.7, 0.84, 0.5); box(0.06, 0.66, 0.5, darkWood, root, -9.5, 0.51, 0.5); box(0.06, 0.66, 0.5, darkWood, root, -5.9, 0.51, 0.5);
+  // hanging plants and a striped awning over the bakery door, crates of fruit outside it
+  for (let i = 0; i < 4; i++) plant(root, 4.6 + i * 0.55, 0.45, 0.75, 200 + i);
+    // a news kiosk, a bus stop, rubbish bins, a fruit cart: life on the sidewalk
   box(1.6, 2.2, 1.2, std('#2a6a9a', 0.5), root, 11, 1.29, 1.6); box(1.8, 0.1, 1.5, std('#f0c020', 0.5), root, 11, 2.45, 1.6);
   for (let i = 0; i < 6; i++) box(0.3, 0.4, 0.02, signMat(signTex(['O POVO', 'DIÁRIO', 'JORNAL', 'NOTÍCIAS', 'FUTEBOL', 'REVISTA'][i], ['#ffffff', '#f0e0c0', '#ffe0e0', '#e0f0ff', '#e0ffe0', '#fff0c0'][i], '#1a1a1a', 256, 340, 'bold 46px sans-serif')), root, 10.4 + (i % 3) * 0.4, 1.3 + Math.floor(i / 3) * 0.45, 2.22);
   for (const x of [-10.5, 5.5]) mesh(new THREE.CylinderGeometry(0.25, 0.22, 0.8, 12), std('#e86a20', 0.6), root, x, 0.58, 2.5);
@@ -467,7 +495,7 @@ export function buildWorld(scene: THREE.Scene): World {
 
   // ================================================================ CUT: the cross-section (cut face looks +x)
   const cut = new THREE.Group(); cut.position.copy(CUT); root.add(cut);
-  const earthM = new THREE.MeshStandardMaterial({ map: (() => { const t = earthTex.clone(); t.needsUpdate = true; t.repeat.set(5, 1.2); return t; })(), roughness: 1 });
+  const earthM = new THREE.MeshStandardMaterial({ map: (() => { const t = earthTex.clone(); t.needsUpdate = true; t.repeat.set(0.35, 1 / 6.5); t.offset.set(0, 0); return t; })(), roughness: 1, color: '#e8dccc' }); // UVs are in metres: one set of layers over the 6.5 m depth
   const DEPTH = 6.5, ZA = -10, ZB = 32;
   // the block of ground below the street, cut along x = 0 (we see its face); the hollows are dark boxes set on the face
   box(6, DEPTH, ZB - ZA, earthM, cut, -3, -DEPTH / 2, (ZA + ZB) / 2);
@@ -480,7 +508,7 @@ export function buildWorld(scene: THREE.Scene): World {
     mesh(new THREE.CircleGeometry(r, 14), std('#1a1a1a'), cut, 0.02, y, z, false).rotation.y = Math.PI / 2;
   }
   // the tunnel: a lit hollow on the face from the house's back room (z -7.5) to under the vault (z 26), boards and plastic
-  const voidM = new THREE.MeshStandardMaterial({ color: '#3a2412', roughness: 1 });
+  const voidM = new THREE.MeshStandardMaterial({ color: '#e0a060', emissive: '#7a4018', emissiveIntensity: 0.6, roughness: 1 }); // the lit inside
   box(0.05, 0.75, 33.5, voidM, cut, 0.01, TUNNEL_Y + 0.38, 9.2, false);
   box(0.05, DEPTH - 2.5 + 0.6, 0.9, voidM, cut, 0.01, TUNNEL_Y + (DEPTH - 2.5) / 2 + 0.05, -7.5, false); // the shaft under the back room
   box(0.05, 1.6, 0.9, voidM, cut, 0.01, TUNNEL_Y + 0.8 + 0.4, 26.0, false); // up to the vault floor
@@ -496,7 +524,7 @@ export function buildWorld(scene: THREE.Scene): World {
   for (let i = 0; i < 12; i++) mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.04, 6), std('#7a3a1a', 0.5, 0.6), cut, 0.02, -0.9 + (i % 3) * 0.35, 22.5 + Math.floor(i / 3) * 2.3, false).rotation.z = Math.PI / 2;
   // the house above the shaft, sliced: shop room in front, back room full of sacks, the green front and its sign
   const houseCut = new THREE.Group(); houseCut.position.set(-3, 0, 0); cut.add(houseCut);
-  const green = plasterTint('#5cc04a');
+  const green = plasterTint('#7aa860');
   box(6, 7.2, 0.3, green, houseCut, 0, 3.6, -9.0); box(6, 3.2 + 0.0, 0.3, green, houseCut, 0, 5.6, -0.15);
   box(6, 0.25, 9, std('#8a8070', 0.9), houseCut, 0, 7.3, -4.6); box(6, 0.2, 9, std('#c8b090', 0.9), houseCut, 0, 3.6, -4.6); // roof and first floor
   box(6, 0.12, 9, paint('tiles', { base: '#c8b090', seed: 76 }), houseCut, 0, 0.06, -4.6);
@@ -574,7 +602,13 @@ export function buildWorld(scene: THREE.Scene): World {
   for (let i = 0; i < 14; i++) { const a = R() * 6.3; mesh(new THREE.DodecahedronGeometry(0.06 + R() * 0.1, 0), concrete, floorHole, Math.cos(a) * (0.7 + R() * 0.4), 0.05, Math.sin(a) * (0.7 + R() * 0.4)); }
   const rope = mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.4, 6), std('#c8a060', 0.8), floorHole, 0.4, 0.3, 0.3); rope.rotation.z = 1.1;
   floorHole.visible = false;
-  // a calendar and a clock on the wall (the countdown)
+  // v2: filing cabinets, a desk with a green banker's lamp, warm light pooling on the floor
+  for (let i = 0; i < 3; i++) { box(0.9, 1.5, 0.6, std('#7a8490', 0.4, 0.5), vault, 5.0, 0.75, 1.6 + i * 0.95); for (let d = 0; d < 3; d++) box(0.3, 0.04, 0.02, chrome, vault, 4.6, 0.4 + d * 0.45, 1.6 + i * 0.95); }
+  box(1.4, 0.06, 0.7, darkWood, vault, 2.4, 0.8, -4.2); box(0.08, 0.8, 0.6, darkWood, vault, 1.75, 0.4, -4.2); box(0.08, 0.8, 0.6, darkWood, vault, 3.05, 0.4, -4.2);
+  mesh(new THREE.SphereGeometry(0.16, 12, 6, 0, 6.3, 0, 1.5), std('#1f6a3a', 0.3), vault, 2.0, 1.28, -4.2); mesh(new THREE.SphereGeometry(0.08, 8, 6), bulbM, vault, 2.0, 1.2, -4.2, false);
+  const vlamp = new THREE.PointLight('#ffc070', 5, 6, 2); vlamp.position.set(VAULT.x + 2.0, 1.4, -3.8); scene.add(vlamp);
+  for (let i = 0; i < 4; i++) box(0.5, 0.36, 0.38, cashM, vault, -1.5 + i * 0.7, 0.18, -4.3); // bricks on pallets by the back wall
+    // a calendar and a clock on the wall (the countdown)
   box(0.7, 0.9, 0.02, signMat(signTex('SEXTA 5', '#ffffff', '#1a1a1a', 300, 380, 'bold 64px sans-serif')), vault, 4.6, 2.4, -4.83).userData.cal = true;
   mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.05, 30), std('#f4f4f0', 0.5), vault, 2.8, 2.9, -4.82).rotation.x = Math.PI / 2;
 

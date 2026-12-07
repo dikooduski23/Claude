@@ -245,3 +245,16 @@ A creator built a Rick's Clips clone with Claude after studying 23 of his Shorts
 - **Still short of Rick (camqc):** pan 10%/s vs 14+; the one big whip is too fast and long; too few whips. Detail density is still below his.
 - **Render cost:** quality 0 barely helped (CPU-bound on the passes); 1,416 frames took about 2.5 h on 2 cores.
 - **Next time:** a camera collision check (no camera inside any mesh's bounds) before stills; more travel per shot; 2-3 short whips.
+
+## Grass Shop v2: reanimate combined with the 1v1 loop (Dec 7 2026)
+Diyar: v1 "just used the skill without anything else". v2 combined reanimate's frame-by-frame compare sheets (sheet.ts compare) with our look metrics, on 8 shot pairs matched to Rick's shots (Window: hook, shop front, shop inside; Grave Bell: neighbours, cutaway, tunnel, vault, sunny lot). Tool: /home/claude/refs/pair.py (copied to the kit as scripts/pair.py).
+| Gap (ours minus Rick's), mean of 8 pairs | r0 | r1 | r2 |
+|---|---|---|---|
+| brightness | -0.103 | -0.028 | -0.023 |
+| saturation | +0.134 | +0.032 | +0.069 |
+| detail (edge %) | -5.5 | -2.7 | -2.1 |
+| corners vs centre | +0.23 | +0.04 | -0.05 |
+What moved it: a warm point light that follows the camera's target (pools light on the subject; Rick's corners are dark); grade sat 2.2 → 1.55 and vignette 0.42 → 0.85; muted greens; a layered cutaway texture (blue rock, red clay, orange soil, pebbles) with UVs per metre (the texture must span the 6.5 m depth, or it stripes); shelves packed with goods, books, a warm vault with cabinets and a lamp; new original music (vidIQ, bossa-nova heist).
+QC still caught: the parked van in front of the wide street shot and a power pole mid-frame: next time check every camera's line of sight against big props before the full render.
+Render: motion blur at 1080p ~46 min per 54-frame chunk on the street (palms, cables, traffic) vs ~24 min elsewhere; the street half was rendered without blur to finish the same night.
+Still short of Rick: pan speed 10 vs 14+ %/s; whips 0.6 per 10 s (his 0.8-3); detail still ~2 points lower.

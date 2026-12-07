@@ -23,7 +23,7 @@ export function loadFonts() {
       new FontFace('Inter', `url(${staticFile('fonts/Inter-Bold.ttf')}) format('truetype')`, { weight: '700' }),
       new FontFace('Inter', `url(${staticFile('fonts/Inter-Black.ttf')}) format('truetype')`, { weight: '900' }),
       new FontFace('CapSans', `url(${staticFile('fonts/ArchivoBlack-Regular.ttf')}) format('truetype')`, { weight: '900' }),
-      new FontFace('Caveat', `url(${staticFile('fonts/Caveat-Bold.woff2')}) format('woff2')`, { weight: '700' }),
+      new FontFace('Caveat', `url(${staticFile('fonts/Caveat.ttf')}) format('truetype')`, { weight: '700' }),
       new FontFace('Poppins', `url(${staticFile('fonts/Poppins-Bold.ttf')}) format('truetype')`, { weight: '700' }),
     ];
     fontsReady = Promise.all(faces.map((f) => f.load())).then((fs) => {
