@@ -36,6 +36,11 @@ Words inside a phrase move (and with --close, everything after the first gap), s
 written as plain seconds in the film's folder (film.ts, index.ts, world.ts, sound.json: anything but words.json) that
 sat on a word whose time moved, with its new time. Update them before the next render, or better, write them from W.
 """
+import sys as _s
+if '--legacy-i-know' not in _s.argv:
+    _s.exit("tighten.py is RETIRED (Doc Zap Audio Engine v1.0, Dec 8 2026): it cut pauses and changed tempo, which lost 3.8 s of the\n"
+            "Grass Shop narration. The ElevenLabs voice is the master timeline: use scripts/audio_engine.py sync. See AUDIO_ENGINE.md.")
+
 import json, pathlib, re, shutil, subprocess, sys, tempfile
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))

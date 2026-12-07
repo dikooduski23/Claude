@@ -1,0 +1,50 @@
+{
+  "_about": "Doc Zap Audio Engine v1.0 (Dec 8 2026). The ElevenLabs voiceover is the master timeline: never cut, sped up or faded. See AUDIO_ENGINE.md.",
+  "sample_rate": 48000,
+  "channels": 2,
+  "fps": 30,
+  "head_seconds": 0.0,
+  "tail_seconds": 0.45,
+  "loudness": {
+    "integrated_lufs": -14.0,
+    "tolerance_lu": 1.0,
+    "true_peak_dbtp": -1.0,
+    "codec_headroom_db": 0.6
+  },
+  "music": {
+    "under_voice_lu": 15,
+    "duck_db": 6,
+    "attack_ms": 120,
+    "release_ms": 650,
+    "fade_in": 0.25,
+    "fade_out": 1.0
+  },
+  "sfx": {
+    "fade_in_ms": 4,
+    "fade_out_ms": 25,
+    "max_over_voice_lu": -4
+  },
+  "ambience": {
+    "under_voice_lu": 22,
+    "crossfade": 0.6
+  },
+  "sync": {
+    "whisper_model": "medium",
+    "pause_min_s": 0.25,
+    "sentence_end": ".?!",
+    "caption_merges": {}
+  },
+  "validation": {
+    "window_s": 0.4,
+    "hop_s": 0.2,
+    "search_ms": 40,
+    "min_window_corr": 0.55,
+    "max_offset_ms": 6,
+    "max_av_mismatch_s": 0.05,
+    "silence_run_ms": 60,
+    "click_ratio": 30,
+    "max_clicks": 0,
+    "min_word_energy_ratio": 0.95,
+    "voice_stem_min_corr": 0.999
+  }
+}

@@ -13,7 +13,8 @@ This repo holds the whole Doc Zap production system. When Diyar says **"let's cr
 1. **Virality check first:** run a virality check on every script; it must score **80+/100 on both TikTok and Instagram**, honestly, before building (Diyar lowered it from 90 on Nov 25 2026). Full quality bar: `doczap/docs/CONSTRAINTS.md`.
 2. **Fact-check** every claim against **2+ sources**. Exact numbers and dates; no invented quotes presented as history. Short dramatised spoken lines are allowed **for unnamed side characters only** (a boss, a guard, the crowd), never in a real named person's mouth (Diyar, Nov 29 2026).
 3. **Voice:** ElevenLabs **Patrick** on **Eleven v4**, tag-free pacing. Numbers written as words. Diyar makes the MP3 and sends it.
-4. **Length 30-45 s.** Test approved by Diyar on Nov 30 2026: the Fram episode is made at **about 61 s** (9 lines, ~165-190 words) to compare against the 30-45 s episodes; keep or revert based on its numbers.
+3a. **Audio Engine v1.0 is mandatory (Diyar, Dec 8 2026):** the original ElevenLabs voiceover is the master timeline. Never cut silence, breaths, words or syllables; never speed up, shorten or fade the narration (`tighten.py` and `trim_pauses.py` are retired). Run `scripts/audio_engine.py sync` on the original MP3 before building shots, anchor every shot on words so the scenes follow the voice, and export only through `scripts/audio_engine.py export`: four stems (voice, music, SFX, ambience), music ducked under speech, 48 kHz, -14 LUFS, -1 dBTP. No export bypasses `audio_validator.py`; a rejected file is never delivered. Full rules: `doczap/docs/AUDIO_ENGINE.md`.
+4. **Length 30-45 s** of narration as recorded (the audio engine never shortens it; if a take runs long, rewrite the script, never trim the audio). Test approved by Diyar on Nov 30 2026: the Fram episode is made at **about 61 s** (9 lines, ~165-190 words) to compare against the 30-45 s episodes; keep or revert based on its numbers.
 5. **Output:** native **1080×1920 at 60 fps**, H.264, audio at **-14 LUFS**. **Captions version only.**
 6. No episode number, watermark, username, progress bar or border on screen. Only essential in-world labels.
 7. Props must be physically right: hands grip tools, nothing floats, glass looks like glass.
@@ -65,7 +66,8 @@ Also `content-principles` (Remy Gaskell, github.com/aiwithremy/content-principle
   - `web/`: three.js engine. `main.js` holds the world sets, `toonbase.js` + `roman.js` the characters (`cat toonbase.js roman.js > toon.js` after editing), `story.js` the shots, camera, cast and FX of the current episode.
   - `render.mjs`: renders frames with headless Chromium (playwright).
   - `caps.py` makes captions, `labels.py` handwritten labels, `compose.py` the final video, `cover.py` the cover, `audio/mix.py` the SFX and music mix.
-- `doczap/tools/`: `trim_pauses.py`, `align_ps.py` (word timing), `audio_lib.py` (sound effects and music synth).
+- `doczap/style-short-kit/scripts/audio_*.py`: the Audio Engine v1.0 (mandatory; AUDIO_ENGINE.md).
+- `doczap/tools/`: `trim_pauses.py` (retired), `align_ps.py` (word timing), `audio_lib.py` (sound effects and music synth).
 - `doczap/episodes/<slug>/`: what to keep from each finished episode (script, story.js, words.json, post.md).
 - `doczap/work/<slug>/`: scratch working copy for an episode (gitignored; frames are big).
 

@@ -27,11 +27,7 @@ The work follows the agent-skills lifecycle (addyosmani/agent-skills, installed 
 
 ## Phase 2: SPEC and BUILD in slices (after he sends the voiceover)
 Use `incremental-implementation`: one slice at a time, each one checked before the next. Work in `doczap/work/<slug>/`: `cp -r doczap/engine doczap/work/<slug>`, symlink or install node_modules, put the MP3 in as `voice_raw.mp3`.
-1. **Voice:**
-   - Run `python3 ../../tools/trim_pauses.py voice_raw.mp3 voice.mp3`. If it is still over 45 s, apply `atempo` (up to about 1.08).
-   - Build `fake.html` (`const TOTAL=n;` + `const SCRIPT=[[i,i+1,"line"],...]`) and run `EP=fake.html python3 ../../tools/align_ps.py voice.mp3 0`.
-   - Write `words.json` (`[{w,s,e}]`).
-   - TOTAL frames = duration × 60.
+1. **Voice (Audio Engine v1.0, mandatory, AUDIO_ENGINE.md):** `python3 scripts/audio_engine.py sync --film <slug> --source <Diyar's MP3>`. It decodes the untouched voice (48 kHz), times every word and writes `words.json` + `sync.json`. NEVER trim pauses, apply atempo or shorten the take. Film length = `sync.json` `film_seconds`. Caption merges (numbers) go in `sound.json` `caption_merges`.
 2. **Shot spec** (`spec-driven-development`, kept short): write `SPEC.md` with the shot table (frames, set, camera move, cast, emote, label), the whip list and the cutaway. Each shot is 1.3-3 s.
 3. **Sets and cast:**
    - New sets for every story, in `web/story.js` (or a world block in `web/main.js`), with `LOOK = 'modern'`.
@@ -44,7 +40,7 @@ Use `incremental-implementation`: one slice at a time, each one checked before t
 ## Phase 3: render, VERIFY, SHIP
 1. **Full render:** `RS=1 HASH="#raw" RESUME=1 node render.mjs plates a-b`, as 2 ranges in the background (one per core). Each range takes about 2 h at 10-12 s per frame. Restart with RESUME if killed. Send Diyar a short preview clip and progress while it runs.
 2. **Captions:** caption script from `words.json` (number merges such as 245, 1849, 6 million; merge any caption under 0.2 s).
-3. **Audio:** SFX section of `audio/mix.py` for the new shot times; voice first, bed about 20 dB under it. Output is `final_mix.wav` at -14 LUFS.
+3. **Audio:** `python3 scripts/audio_engine.py export --film <slug> --video <render> --out <final.mp4>`: four stems, ducked music, -14 LUFS / -1 dBTP, and the validator gate. Only a PASS is delivered.
 4. **Compose:** `python3 compose_plates.py plates out.mp4 --whips ... --audio audio/final_mix.wav --caps cap/caps.json --glow 0.35`.
 5. **Cover:** `cover.py` on a clean frame, text off the face, inside the frame edges.
 6. **Post kit:** run `ig-caption`, then `ig-human`, then `youtube-agent` (title linter): title, caption with one share ask, pinned comment with an easy either/or question, YouTube description, tags, sources.

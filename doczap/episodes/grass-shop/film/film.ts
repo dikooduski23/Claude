@@ -13,6 +13,7 @@ import { Word } from '../../types';
 import { buildWorld, CUT, LOT, TUNNEL_Y, VAULT, World, MOON_SKY } from './world';
 import { DAY, EnvKind, Look, Mode, NIGHT, ROOM, skyLight, TRIM } from './looks';
 import words from './words.json';
+import sync from './sync.json';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const D = 9 / 30; // a dissolve's length: 9 frames (mill round 94: the reference's are 5 to 9)
@@ -136,6 +137,7 @@ function handheld(c: Cam, t: number, k = 1) {
 
 // ---------------------------------------------------------------- the word times we cut on (Patrick's take, tightened)
 const WORDS = words as Word[];
+const SYNC = sync as { film_seconds: number };
 /** When the nth saying of a word starts, in words.json. It throws if the word isn't there. */
 export function at(w: string, n = 0) {
   const hit = WORDS.filter((x) => x.w === w)[n];
@@ -143,7 +145,7 @@ export function at(w: string, n = 0) {
   return hit.s;
 }
 export const W = {
-  // the 134-word script (Dec 6 2026), pauses trimmed: 46.97 s
+  // the 134-word script (Dec 6 2026) on the UNTOUCHED narration (Audio Engine v1.0): 51.04 s of voice
   open: 0,
   bank: at('bank'),
   but: at('But'),
@@ -177,7 +179,7 @@ export const W = {
   eleven: at('eleven'),
   incash: at('In'),
   notbad: at('Not'),
-  end: WORDS[WORDS.length - 1].e + 0.45,
+  end: SYNC.film_seconds, // Audio Engine v1.0: the whole untouched narration + tail (sync.json), never shorter than the voice
 };
 export const DURATION = W.end;
 

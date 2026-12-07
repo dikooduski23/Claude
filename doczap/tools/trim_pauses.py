@@ -1,3 +1,6 @@
+import sys as _s
+if "--legacy-i-know" not in _s.argv:
+    _s.exit("trim_pauses.py is RETIRED (Doc Zap Audio Engine v1.0): never trim the narration. See doczap/docs/AUDIO_ENGINE.md.")
 # usage: trim_pauses.py in.mp3 out.mp3  -> shortens inner pauses to 0.2s, keeps the 2 longest at 0.4s
 import sys,re,subprocess
 src,dst=sys.argv[1],sys.argv[2]

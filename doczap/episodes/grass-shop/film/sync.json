@@ -1,0 +1,252 @@
+{
+ "source": "public/grass/voice_raw.mp3",
+ "source_sha256": "bfa1e9a3a6df33de8654b72e75e5f30ddf796fc9f5c153a42a09b3ed8b8e58eb",
+ "voice_seconds": 51.04,
+ "sample_rate": 48000,
+ "words": 130,
+ "script_tokens": 134,
+ "interpolated_words": [
+  "million"
+ ],
+ "first_word_s": 0.0,
+ "last_word_e": 50.82,
+ "film_seconds": 51.27,
+ "sentences": [
+  {
+   "text": "These men opened a grass shop by a bank",
+   "s": 0.0,
+   "e": 2.24
+  },
+  {
+   "text": "But they weren't selling grass",
+   "s": 2.74,
+   "e": 4.14
+  },
+  {
+   "text": "Brazil 2005",
+   "s": 4.7,
+   "e": 6.8
+  },
+  {
+   "text": "The sign says Synthetic Grass",
+   "s": 6.8,
+   "e": 8.88
+  },
+  {
+   "text": "Every few days sacks of sand leave the house",
+   "s": 9.44,
+   "e": 12.02
+  },
+  {
+   "text": "The neighbors frown",
+   "s": 12.5,
+   "e": 13.5
+  },
+  {
+   "text": "Who buys fake grass downtown Because four meters under a busy avenue their tunnel is crawling toward the Central Bank's vault",
+   "s": 13.88,
+   "e": 21.34
+  },
+  {
+   "text": "Three months of digging",
+   "s": 21.84,
+   "e": 23.2
+  },
+  {
+   "text": "Then it hits a wall a meter of steel and concrete",
+   "s": 23.6,
+   "e": 27.16
+  },
+  {
+   "text": "And the vault is only closed for one weekend",
+   "s": 27.16,
+   "e": 29.86
+  },
+  {
+   "text": "Monday it opens",
+   "s": 30.4,
+   "e": 31.52
+  },
+  {
+   "text": "Over $70 million in cash gone",
+   "s": 32.02,
+   "e": 35.1
+  },
+  {
+   "text": "You see a garden shop is supposed to move dirt",
+   "s": 35.64,
+   "e": 38.28
+  },
+  {
+   "text": "So every sack from the tunnel looked like business",
+   "s": 38.64,
+   "e": 40.96
+  },
+  {
+   "text": "Three months of perfect hiding",
+   "s": 41.5,
+   "e": 43.16
+  },
+  {
+   "text": "Then that same day they buy eleven cars",
+   "s": 43.62,
+   "e": 46.62
+  },
+  {
+   "text": "In cash",
+   "s": 47.0,
+   "e": 47.64
+  },
+  {
+   "text": "Not bad for a grass shop that wasn't selling grass",
+   "s": 48.14,
+   "e": 50.82
+  }
+ ],
+ "pauses": [
+  {
+   "after": "bank",
+   "s": 2.24,
+   "e": 2.74,
+   "d": 0.5
+  },
+  {
+   "after": "grass",
+   "s": 4.14,
+   "e": 4.7,
+   "d": 0.56
+  },
+  {
+   "after": "Brazil",
+   "s": 5.08,
+   "e": 5.46,
+   "d": 0.38
+  },
+  {
+   "after": "Grass",
+   "s": 8.88,
+   "e": 9.44,
+   "d": 0.56
+  },
+  {
+   "after": "days",
+   "s": 10.22,
+   "e": 10.64,
+   "d": 0.42
+  },
+  {
+   "after": "house",
+   "s": 12.02,
+   "e": 12.5,
+   "d": 0.48
+  },
+  {
+   "after": "frown",
+   "s": 13.5,
+   "e": 13.88,
+   "d": 0.38
+  },
+  {
+   "after": "downtown",
+   "s": 15.82,
+   "e": 16.3,
+   "d": 0.48
+  },
+  {
+   "after": "avenue",
+   "s": 18.46,
+   "e": 18.74,
+   "d": 0.28
+  },
+  {
+   "after": "vault",
+   "s": 21.34,
+   "e": 21.84,
+   "d": 0.5
+  },
+  {
+   "after": "digging",
+   "s": 23.2,
+   "e": 23.6,
+   "d": 0.4
+  },
+  {
+   "after": "wall",
+   "s": 24.88,
+   "e": 25.34,
+   "d": 0.46
+  },
+  {
+   "after": "weekend",
+   "s": 29.86,
+   "e": 30.4,
+   "d": 0.54
+  },
+  {
+   "after": "Monday",
+   "s": 30.68,
+   "e": 31.04,
+   "d": 0.36
+  },
+  {
+   "after": "opens",
+   "s": 31.52,
+   "e": 32.02,
+   "d": 0.5
+  },
+  {
+   "after": "cash",
+   "s": 34.32,
+   "e": 34.8,
+   "d": 0.48
+  },
+  {
+   "after": "gone",
+   "s": 35.1,
+   "e": 35.64,
+   "d": 0.54
+  },
+  {
+   "after": "see",
+   "s": 36.04,
+   "e": 36.3,
+   "d": 0.26
+  },
+  {
+   "after": "dirt",
+   "s": 38.28,
+   "e": 38.64,
+   "d": 0.36
+  },
+  {
+   "after": "business",
+   "s": 40.96,
+   "e": 41.5,
+   "d": 0.54
+  },
+  {
+   "after": "hiding",
+   "s": 43.16,
+   "e": 43.62,
+   "d": 0.46
+  },
+  {
+   "after": "day",
+   "s": 44.94,
+   "e": 45.2,
+   "d": 0.26
+  },
+  {
+   "after": "cars",
+   "s": 46.62,
+   "e": 47.0,
+   "d": 0.38
+  },
+  {
+   "after": "cash",
+   "s": 47.64,
+   "e": 48.14,
+   "d": 0.5
+  }
+ ]
+}
