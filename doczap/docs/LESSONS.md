@@ -258,3 +258,9 @@ What moved it: a warm point light that follows the camera's target (pools light 
 QC still caught: the parked van in front of the wide street shot and a power pole mid-frame: next time check every camera's line of sight against big props before the full render.
 Render: motion blur at 1080p ~46 min per 54-frame chunk on the street (palms, cables, traffic) vs ~24 min elsewhere; the street half was rendered without blur to finish the same night.
 Still short of Rick: pan speed 10 vs 14+ %/s; whips 0.6 per 10 s (his 0.8-3); detail still ~2 points lower.
+
+## Audio Engine v1.0 + Grass Shop v3 (Dec 8 2026)
+- **Root cause of the v2 audio loss:** tighten.py cut every sentence pause (0.40-0.58 s → 0.18 s, 4.5 s in total) and atempo re-timed each phrase by a different amount: the 51.07 s take became 47.0 s, with drift that differed from sentence to sentence. tighten.py and trim_pauses.py are retired.
+- **v3** is rebuilt on the untouched narration: 51.27 s, 1,538 frames, every shot anchored on its word, so the scenes stretched with the real pauses. The export passed all 8 validator checks: voice corr 0.99987 over the full 51.04 s, 178 speech windows at 0.0 ms offset, -14.2 LUFS, -1.45 dBTP, 3,076 frames = the timeline.
+- **The validator caught its own bug:** a tiny negative value under a square root could produce NaN and silently hide clicks; it is now clamped (the click test still rejects).
+- **Process lesson:** a long `&&` chain with a failing `sed` skipped the commit while a trailing `echo` still printed "committed". Check `git log` after committing, never an echo.

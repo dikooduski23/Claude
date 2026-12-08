@@ -126,7 +126,7 @@ def validate(film, video, source=None):
         pk = d[:m * b].reshape(m, b).max(1)
         rm = np.sqrt((d[:m * b].reshape(m, b) ** 2).mean(1))
         from scipy.ndimage import uniform_filter1d
-        loc = np.sqrt(uniform_filter1d(rm ** 2, size=15)) + 1e-6
+        loc = np.sqrt(np.maximum(uniform_filter1d(rm ** 2, size=15), 0)) + 1e-6
         return pk / loc
     rf, ro = hf_ratio(fm), hf_ratio(ref)
     n = min(len(rf), len(ro))
